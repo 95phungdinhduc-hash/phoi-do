@@ -37,7 +37,21 @@ async function handleNavigation(request) {
   }
 }
 
-/** File tĩnh (JS, CSS, ảnh): dùng bản đã lưu nếu có, nếu chưa có thì tải và lưu lại. */
+/** Icon, manifest… (tên file không đổi khi cập nhật): lấy bản mới nếu có mạng, mất mạng thì dùng bản đã lưu. */
+async function handleFresh(request) {
+  const cache = await caches.open(CACHE)
+  try {
+    const response = await fetch(request)
+    if (response.ok) cache.put(request, response.clone())
+    return response
+  } catch (err) {
+    const cached = await cache.match(request, { ignoreVary: true })
+    if (cached) return cached
+    throw err
+  }
+}
+
+/** File trong /assets/ (tên có mã băm, không bao giờ đổi nội dung): dùng bản đã lưu nếu có. */
 async function handleAsset(request) {
   const cache = await caches.open(CACHE)
   // ignoreVary: máy chủ có thể gửi "Vary: Origin", còn file JS dạng module lại gửi kèm Origin
@@ -56,7 +70,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
   if (request.mode === 'navigate') {
     event.respondWith(handleNavigation(request))
-  } else {
+  } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(handleAsset(request))
+  } else {
+    event.respondWith(handleFresh(request))
   }
 })
