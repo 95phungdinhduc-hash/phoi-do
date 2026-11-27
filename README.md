@@ -24,25 +24,41 @@ chỉ nằm trên máy người dùng.
   trên nền ánh màu của chính bộ đó, kèm vòng điểm số.
 - Chế độ sáng/tối tự theo máy, hiệu ứng nhẹ nhàng (tự tắt nếu máy bật "giảm chuyển động").
 
-## Kiểu dáng, hoạ tiết & giới tính
+## Kiểu dáng, màu, hoạ tiết & giới tính
 
-- **84 kiểu dáng** chia theo 7 loại, mỗi kiểu có hình minh hoạ riêng:
-  - Áo: thun, polo, sơ mi dài/ngắn tay, blouse, croptop, hai dây, trễ vai, ba lỗ, cổ lọ, len, nỉ, áo thể thao.
-  - Áo khoác: blazer, măng tô, trench coat, áo khoác ngắn/jean, da, bomber, hoodie, áo gió, cardigan, áo phao, gile.
-  - Quần/chân váy: jean, tây, kaki, ống rộng, jogger, short, túi hộp, legging, culottes; chân váy chữ A, xếp ly,
-    bút chì, ngắn, dài.
-  - Váy/đầm: xoè, hai dây, ôm, maxi, sơ mi, babydoll, áo dài, jumpsuit, yếm.
-  - Giày: sneaker, sneaker cổ cao, chạy bộ, giày lười, giày tây, cao gót, búp bê, sandal, dép lê, mule, bốt cổ ngắn,
-    bốt cao cổ.
-  - Túi: tote, đeo chéo, balo, clutch, túi xách tay, kẹp nách, bao tử, cặp công sở.
-  - Phụ kiện: kính mát, kính gọng, mũ lưỡi trai, bucket, rộng vành, mũ len, đồng hồ, thắt lưng, khăn, dây chuyền,
-    bông tai, vòng tay, cà vạt, kẹp tóc/nơ, tất.
-- **8 hoạ tiết**: trơn, kẻ sọc, caro, chấm bi, hoa, da báo, rằn ri, in hình/chữ. Luật: 1 món có hoạ tiết làm điểm
+- **167 kiểu dáng** chia theo 7 loại, mỗi kiểu có hình minh hoạ riêng (bảng chọn hiện kiểu phổ biến trước, bấm
+  "Xem thêm" để mở hết):
+  - **Áo (26):** thun, thun oversize, baby tee, thun dài tay, polo, henley, sơ mi dài/ngắn tay, sơ mi oversize,
+    sơ mi cổ Cuba/hawaii, blouse, peplum, croptop, hai dây, cổ yếm, quây, trễ vai, ba lỗ, bodysuit, corset,
+    cổ lọ, len, len cổ V, len gile, nỉ, áo thể thao.
+  - **Áo khoác (21):** blazer, măng tô, trench coat, áo dạ hai hàng khuy, tweed, áo khoác ngắn/jean, sơ mi khoác,
+    khoác da, da lót lông, bomber, varsity, hoodie, áo gió, cardigan, kimono, poncho, áo phao, parka, lông cừu, gile.
+  - **Quần & chân váy (27):** jean, tây, tây xếp ly, kaki, ống rộng, ống loe, skinny, đũi/linen, jogger, túi hộp,
+    short, lửng/bermuda, đi biển, biker, legging, culottes, lưng bèo, quần giả váy; chân váy chữ A, xếp ly, bút chì,
+    ngắn, dài, quấn, jean, đuôi cá, voan xoè.
+  - **Váy/đầm & đồ liền (19):** xoè, maxi, mini, hai dây, ôm, sơ mi, quấn, len, thun, tầng, trễ vai, đuôi cá,
+    dạ hội, babydoll, áo dài, sườn xám, jumpsuit, playsuit, yếm.
+  - **Giày (24):** sneaker, sneaker cổ cao, đế độn, slip-on, chạy bộ, đá bóng, giày lười, giày tây, cao gót,
+    sandal cao gót, đế xuồng, búp bê, Mary Jane, mule, sandal, đế cói, dép lê, dép tông, dép bông, bốt cổ ngắn,
+    chelsea, combat/martin, bốt cao cổ.
+  - **Túi (17):** tote, đeo chéo, balo, xách tay, kẹp nách, hobo, bucket, yên ngựa, clutch, ví dài, mini,
+    bao tử, messenger, cặp công sở, túi trống, túi rút, giỏ cói.
+  - **Phụ kiện (35):** kính mát, kính gọng, mũ lưỡi trai, bucket, rộng vành, mũ len, mũ nồi, mũ phớt, visor,
+    nón lá, mũ bảo hiểm, đồng hồ, đồng hồ thông minh, thắt lưng, dây đeo quần, khăn, bandana, khăn cài túi ngực,
+    dây chuyền, choker, bông tai, vòng tay, lắc chân, nhẫn, cài áo, khuy măng sét, cà vạt, nơ đeo cổ, kẹp tóc,
+    băng đô, cột tóc, găng tay, tất, khẩu trang, ô/dù.
+- **45 màu** chia nhóm: trung tính (trắng, kem, be, kaki, camel, xám nâu, nâu, socola, xám nhạt, xám, xám than,
+  đen, navy, xanh jean, jean nhạt), ánh kim (bạc, vàng gold), đỏ & hồng, cam & vàng, xanh lá, xanh dương, tím.
+  Luật màu có thêm "tông": hai màu nổi cùng tông pastel / tông đất / gam trầm được khen là hài hoà; màu ánh kim
+  được coi như trung tính.
+- **20 hoạ tiết**: trơn, kẻ sọc, sọc chì, caro, răng sói, hình học, chấm bi, trái tim, ngôi sao, hoa, lá nhiệt đới,
+  thổ cẩm, da báo, ngựa vằn, bò sữa, rằn ri, loang màu, ren, kim sa, in hình/chữ. Luật: 1 món có hoạ tiết làm điểm
   nhấn được cộng điểm; từ 2 món có hoạ tiết trở lên bị trừ điểm (rối mắt).
 - **Giới tính** (nút ở góc trên, hỏi ở lần mở đầu tiên): Nữ / Nam / Tất cả. Khi chọn Nam, app bỏ qua váy, chân váy,
-  cao gót… khi phối (và ngược lại với cà vạt khi chọn Nữ); tủ đồ mẫu, danh sách kiểu dáng cũng đổi theo.
-- Tên món được đoán tự động ra cả kiểu dáng và hoạ tiết (ví dụ "áo sơ mi kẻ sọc xanh" → sơ mi dài tay, kẻ sọc, xanh
-  dương). Danh mục nằm ở `src/engine/kinds.ts`, hình vẽ ở `src/components/garmentShapes.ts`.
+  cao gót… khi phối (và ngược lại với cà vạt, nơ đeo cổ khi chọn Nữ); tủ đồ mẫu, danh sách kiểu dáng cũng đổi theo.
+- Tên món được đoán tự động ra cả loại, kiểu dáng, màu và hoạ tiết (ví dụ "áo sơ mi hawaii xanh coban" → sơ mi cổ
+  Cuba, xanh coban, hoạ tiết lá nhiệt đới). Danh mục ở `src/engine/kinds.ts` và `src/engine/colors.ts`, hình vẽ ở
+  `src/components/garmentShapes.ts`.
 
 ## Tính năng
 
@@ -81,9 +97,9 @@ npm run preview    # xem thử bản build ở http://localhost:4173 (có servic
 src/
   engine/          ← BỘ MÁY PHỐI ĐỒ (độc lập với giao diện)
     catalog.ts       loại đồ, phong cách, mùa, dịp, thời tiết + nhãn tiếng Việt
-    colors.ts        bảng màu + luật phối màu + chấm điểm màu
+    colors.ts        45 màu (theo nhóm, tông) + luật phối màu + chấm điểm màu
     parse.ts         đoán Loại/Màu/Phong cách/Mùa từ tên tiếng Việt (cả khi gõ không dấu)
-    kinds.ts         84 kiểu dáng, 8 hoạ tiết, giới tính + đoán kiểu/hoạ tiết
+    kinds.ts         167 kiểu dáng, 20 hoạ tiết, giới tính + đoán kiểu/hoạ tiết
     text.ts          bỏ dấu, tách từ, so khớp từ khoá tiếng Việt
     score.ts         chấm điểm một bộ (màu + dịp + thời tiết)
     explain.ts       viết câu giải thích ngắn

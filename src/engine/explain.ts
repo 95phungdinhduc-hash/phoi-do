@@ -36,6 +36,9 @@ function colorClause(parts: OutfitParts, a: ColorAnalysis): string {
   }
   if (accents.length === 2) {
     const pair = `${cap(name(accents[0]))} – ${name(accents[1])}`
+    if (a.sameTone === 'pastel') return `Hai màu pastel ${name(accents[0])} – ${name(accents[1])} nhẹ nhàng, hài hoà`
+    if (a.sameTone === 'earth') return `${pair} cùng tông đất mộc mạc, ấm áp`
+    if (a.sameTone === 'deep') return `${pair} cùng gam trầm sang trọng`
     switch (a.relation) {
       case 'complementary':
         return `${pair} tương phản bổ trợ, nổi bật mà không chỏi`
@@ -61,7 +64,8 @@ function shoeClause(parts: OutfitParts, a: ColorAnalysis): string | null {
   if (sc === 'white') return 'giày trắng giữ tổng thể sáng'
   if (lowerPiece && lowerPiece.color === sc) return `giày ${name(sc)} cùng màu ${parts.dress ? 'váy' : 'quần'} giúp dáng trông cao hơn`
   if (sc === 'black') return 'giày đen chốt lại gọn gàng'
-  if (sc === 'brown') return 'giày nâu thêm nét chỉn chu'
+  if (COLORS[sc].tone === 'metallic') return `giày ${name(sc)} ánh kim tạo điểm sáng`
+  if (sc === 'brown' || sc === 'chocolate' || sc === 'camel') return `giày ${name(sc)} thêm nét chỉn chu`
   if (sc === 'beige' || sc === 'cream') return `giày ${name(sc)} nhẹ nhàng, dễ đi cùng`
   if (!COLORS[sc].neutral) {
     const echo = [parts.top, parts.bottom, parts.dress, parts.outerwear, parts.bag].find((p) => p?.color === sc)

@@ -28,6 +28,20 @@ describe('đoán Loại từ tên tiếng Việt', () => {
     expect(guessCategory(name)).toBe(expected)
   })
 
+  it('nhận ra loại của các món mới', () => {
+    expect(guessCategory('khẩu trang vải')).toBe('accessory')
+    expect(guessCategory('nón lá')).toBe('accessory')
+    expect(guessCategory('mũ bảo hiểm')).toBe('accessory')
+    expect(guessCategory('cây dù đen')).toBe('accessory')
+    expect(guessCategory('trâm cài áo')).toBe('accessory')
+    expect(guessCategory('dây đeo quần')).toBe('accessory')
+    expect(guessCategory('sườn xám đỏ')).toBe('dress')
+    expect(guessCategory('áo kimono hoa')).toBe('outerwear')
+    expect(guessCategory('áo dù')).toBe('outerwear')
+    expect(guessCategory('quần giả váy')).toBe('bottom')
+    expect(guessCategory('dép tông')).toBe('shoes')
+  })
+
   it('gõ không dấu vẫn đoán được', () => {
     expect(guessCategory('ao thun den')).toBe('top')
     expect(guessCategory('quan jean xanh')).toBe('bottom')
@@ -59,19 +73,46 @@ describe('đoán Màu từ tên tiếng Việt', () => {
     ['áo thun xanh dương', 'blue'],
     ['áo polo xanh', 'blue'],
     ['váy xanh lá', 'green'],
-    ['áo xanh bạc hà', 'green'],
+    ['áo xanh bạc hà', 'mint'],
     ['áo khoác xanh rêu', 'olive'],
     ['đầm đỏ đô', 'burgundy'],
     ['đầm đỏ', 'red'],
-    ['áo len hồng phấn', 'pink'],
+    ['áo len hồng phấn', 'blush'],
     ['váy hoa vàng', 'yellow'],
-    ['áo cam đất', 'orange'],
-    ['túi tím lavender', 'purple'],
+    ['áo cam đất', 'rust'],
+    ['túi tím lavender', 'lavender'],
     ['túi tote be', 'beige'],
     ['giày lười nâu', 'brown'],
     ['quần jogger xám', 'gray'],
     ['áo sơ mi trắng kem', 'cream'],
-    ['quần kaki', 'beige'],
+    ['quần kaki', 'khaki'],
+    ['áo hồng cánh sen', 'fuchsia'],
+    ['quần jean xanh nhạt', 'lightdenim'],
+    ['quần short bò', 'denim'],
+    ['áo vàng mù tạt', 'mustard'],
+    ['váy xanh ngọc', 'turquoise'],
+    ['áo xanh cổ vịt', 'teal'],
+    ['áo khoác camel', 'camel'],
+    ['đồng hồ bạc', 'silver'],
+    ['vòng cổ vàng gold', 'gold'],
+    ['vòng cổ ngọc trai trắng', 'white'],
+    ['chân váy bút chì đen', 'black'],
+    ['áo len xám than', 'charcoal'],
+    ['áo tím mận', 'plum'],
+    ['quần xanh coban', 'cobalt'],
+    ['túi da bò', 'camel'],
+    ['áo xanh lục bảo', 'emerald'],
+    ['váy cam đào', 'peach'],
+    ['áo san hô', 'coral'],
+    ['đầm hồng đất', 'dustyrose'],
+    ['áo vàng bơ', 'butter'],
+    ['áo xanh da trời', 'sky'],
+    ['quần xanh rêu', 'olive'],
+    ['áo xanh chuối', 'lime'],
+    ['áo nâu socola', 'chocolate'],
+    ['quần xám nhạt', 'lightgray'],
+    ['áo xanh xô thơm', 'sage'],
+    ['áo xám nâu', 'taupe'],
   ]
   it.each(cases)('"%s" → %s', (name, expected) => {
     expect(guessColor(name)).toBe(expected)

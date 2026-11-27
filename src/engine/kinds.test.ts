@@ -2,16 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { maleSampleWardrobe, sampleFor, sampleWardrobe } from '../data/sample'
 import { checkWardrobe, generateOutfits } from './generate'
 import { CATEGORIES } from './catalog'
-import { guessKind, guessPattern, itemKind, kindAllowed, kindInfo, KINDS, kindsFor } from './kinds'
+import { guessKind, guessPattern, itemKind, kindAllowed, kindInfo, KINDS, kindsFor, PATTERNS } from './kinds'
 import { parseItem } from './parse'
 import { patternAdjustment } from './score'
 import type { WardrobeItem } from './types'
 
 describe('danh mục kiểu dáng', () => {
-  it('có rất nhiều kiểu, mỗi loại đồ có ít nhất 8 kiểu, id không trùng', () => {
-    expect(KINDS.length).toBeGreaterThanOrEqual(80)
+  it('có rất nhiều kiểu, mỗi loại đồ có ít nhất 15 kiểu, phụ kiện ít nhất 30, id không trùng', () => {
+    expect(KINDS.length).toBeGreaterThanOrEqual(160)
     expect(new Set(KINDS.map((k) => k.id)).size).toBe(KINDS.length)
-    for (const c of CATEGORIES) expect(kindsFor(c).length).toBeGreaterThanOrEqual(8)
+    for (const c of CATEGORIES) expect(kindsFor(c).length).toBeGreaterThanOrEqual(15)
+    expect(kindsFor('accessory').length).toBeGreaterThanOrEqual(30)
   })
 
   it('lọc theo giới tính: Nam không thấy váy/cao gót, Nữ không thấy cà vạt', () => {
@@ -43,7 +44,7 @@ describe('đoán kiểu dáng từ tên', () => {
     ['chân váy xếp ly', 'bottom', 'skirt-pleated'],
     ['chân váy bút chì', 'bottom', 'skirt-pencil'],
     ['chân váy', 'bottom', 'skirt-a'],
-    ['quần xếp ly', 'bottom', 'trousers'],
+    ['quần xếp ly', 'bottom', 'pleated-trousers'],
     ['quần short jean', 'bottom', 'shorts'],
     ['quần jean ống rộng', 'bottom', 'wide'],
     ['quần jean', 'bottom', 'jeans'],
@@ -67,6 +68,56 @@ describe('đoán kiểu dáng từ tên', () => {
     ['mũ lưỡi trai', 'accessory', 'cap'],
     ['vòng cổ ngọc trai', 'accessory', 'necklace'],
     ['vòng tay bạc', 'accessory', 'bracelet'],
+    // kiểu bổ sung
+    ['áo thun oversize', 'top', 'tee-oversize'],
+    ['áo sơ mi oversize', 'top', 'shirt-oversize'],
+    ['áo len cổ V', 'top', 'vneck'],
+    ['áo quây', 'top', 'tube'],
+    ['áo corset', 'top', 'corset'],
+    ['áo baby tee', 'top', 'babytee'],
+    ['áo sơ mi hawaii', 'top', 'cuban'],
+    ['áo len gile', 'top', 'sweater-vest'],
+    ['áo khoác varsity', 'outerwear', 'varsity'],
+    ['áo parka', 'outerwear', 'parka'],
+    ['áo khoác lông cừu', 'outerwear', 'fleece'],
+    ['áo khoác tweed', 'outerwear', 'tweed'],
+    ['áo kimono', 'outerwear', 'kimono'],
+    ['áo phao lông vũ', 'outerwear', 'puffer'],
+    ['quần ống loe', 'bottom', 'flare'],
+    ['quần skinny', 'bottom', 'skinny'],
+    ['quần đũi', 'bottom', 'linen'],
+    ['quần ngố', 'bottom', 'bermuda'],
+    ['quần giả váy', 'bottom', 'skort'],
+    ['chân váy đuôi cá', 'bottom', 'skirt-mermaid'],
+    ['chân váy jean', 'bottom', 'skirt-denim'],
+    ['chân váy tutu', 'bottom', 'skirt-tutu'],
+    ['sườn xám đỏ', 'dress', 'cheongsam'],
+    ['đầm dạ hội', 'dress', 'dress-ballgown'],
+    ['đầm trễ vai', 'dress', 'dress-offshoulder'],
+    ['váy tầng', 'dress', 'dress-tiered'],
+    ['đầm len', 'dress', 'dress-sweater'],
+    ['giày đế xuồng', 'shoes', 'wedge'],
+    ['giày đá bóng', 'shoes', 'cleats'],
+    ['bốt chelsea', 'shoes', 'chelsea'],
+    ['bốt martin', 'shoes', 'combat'],
+    ['dép tông', 'shoes', 'flipflop'],
+    ['dép bông', 'shoes', 'slipper'],
+    ['giày đế độn', 'shoes', 'platform'],
+    ['sandal cao gót', 'shoes', 'strappy-heel'],
+    ['túi trống', 'bag', 'duffel'],
+    ['ví dài', 'bag', 'wallet'],
+    ['giỏ cói', 'bag', 'basket'],
+    ['túi hobo', 'bag', 'hobo'],
+    ['nón lá', 'accessory', 'nonla'],
+    ['mũ bảo hiểm', 'accessory', 'helmet'],
+    ['khẩu trang', 'accessory', 'mask'],
+    ['mũ nồi', 'accessory', 'beret'],
+    ['nhẫn bạc', 'accessory', 'ring'],
+    ['lắc chân', 'accessory', 'anklet'],
+    ['nơ đeo cổ', 'accessory', 'bowtie'],
+    ['đồng hồ thông minh', 'accessory', 'smartwatch'],
+    ['khăn bandana', 'accessory', 'bandana'],
+    ['găng tay len', 'accessory', 'gloves'],
   ]
   it.each(cases)('"%s" (%s) → %s', (name, cat, expected) => {
     expect(guessKind(name, cat)).toBe(expected)
@@ -103,6 +154,19 @@ describe('hoạ tiết', () => {
     expect(guessPattern('áo thun trắng')).toBe('solid')
     expect(guessPattern('hoa tai vàng')).toBe('solid')
     expect(guessPattern('áo xanh lính')).toBe('solid')
+    expect(guessPattern('vest sọc chì')).toBe('pinstripe')
+    expect(guessPattern('áo khoác răng sói')).toBe('houndstooth')
+    expect(guessPattern('áo len kẻ thoi')).toBe('geometric')
+    expect(guessPattern('áo hình trái tim')).toBe('heart')
+    expect(guessPattern('áo ngôi sao')).toBe('star')
+    expect(guessPattern('áo sơ mi hawaii')).toBe('leaf')
+    expect(guessPattern('váy thổ cẩm')).toBe('ethnic')
+    expect(guessPattern('quần ngựa vằn')).toBe('zebra')
+    expect(guessPattern('áo bò sữa')).toBe('cow')
+    expect(guessPattern('áo loang màu')).toBe('tiedye')
+    expect(guessPattern('áo ren trắng')).toBe('lace')
+    expect(guessPattern('váy kim sa')).toBe('sequin')
+    expect(PATTERNS.length).toBeGreaterThanOrEqual(20)
   })
 
   it('một món hoạ tiết được cộng điểm, hai món trở lên bị trừ', () => {

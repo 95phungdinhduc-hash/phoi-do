@@ -1,7 +1,7 @@
 {
   "name": "phoi-do",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Phối Đồ — web app gợi ý phối đồ tiếng Việt từ tủ đồ của bạn",
   "author": "LittleDuckii",
   "type": "module",

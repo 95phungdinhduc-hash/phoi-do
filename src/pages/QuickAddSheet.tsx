@@ -6,7 +6,7 @@ import { btn, cx, field, Swatch } from '../components/ui'
 import {
   CATEGORIES,
   CATEGORY_LABEL,
-  COLOR_IDS,
+  COLOR_GROUPS,
   COLORS,
   isCategory,
   isColorId,
@@ -236,7 +236,8 @@ export function QuickAddSheet({
                     value={r.color ?? ''}
                     invalid={!r.color}
                     onChange={(v) => update(r.key, { color: isColorId(v) ? v : null })}
-                    options={COLOR_IDS.map((c) => [c, COLORS[c].label])}
+                    options={[]}
+                    groups={COLOR_GROUPS.map((g) => ({ label: g.label, options: g.ids.map((c): [string, string] => [c, COLORS[c].label]) }))}
                     placeholder="Chọn màu"
                     className={r.color ? 'pl-9' : ''}
                   />
@@ -278,11 +279,13 @@ function Select({
   placeholder,
   invalid,
   className,
+  groups,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   options: Array<[string, string]>
+  groups?: Array<{ label: string; options: Array<[string, string]> }>
   placeholder?: string
   invalid?: boolean
   className?: string
@@ -304,6 +307,15 @@ function Select({
           <option key={v} value={v}>
             {l}
           </option>
+        ))}
+        {groups?.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
       <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-xs text-zinc-400" aria-hidden="true">

@@ -46,12 +46,25 @@ const CATEGORY_TABLE: Table<Category> = [
       'trench',
       'cardigan len',
       'áo phao',
+      'áo dù',
+      'áo kimono',
+      'áo poncho',
+      'áo parka',
+      'áo varsity',
+      'áo bóng chày',
+      'áo lông cừu',
+      'áo da',
+      'áo peacoat',
+      'kimono',
+      'poncho',
+      'parka',
+      'peacoat',
       'coat',
       'trench coat',
     ] as const
   ).map((k): [string, Category] => [k, 'outerwear']),
   // Váy/Đầm liền thân
-  ...(['váy', 'đầm', 'dress', 'jumpsuit', 'áo dài', 'váy yếm', 'quần yếm', 'yếm', 'overall', 'đồ bay'] as const).map(
+  ...(['váy', 'đầm', 'dress', 'jumpsuit', 'áo dài', 'váy yếm', 'quần yếm', 'yếm', 'overall', 'đồ bay', 'sườn xám', 'xường xám', 'playsuit', 'romper'] as const).map(
     (k): [string, Category] => [k, 'dress'],
   ),
   // Quần / chân váy
@@ -65,6 +78,8 @@ const CATEGORY_TABLE: Table<Category> = [
       'short',
       'shorts',
       'legging',
+      'quần giả váy',
+      'skort',
       'jogger',
       'pants',
       'culottes',
@@ -130,6 +145,23 @@ const CATEGORY_TABLE: Table<Category> = [
       'hat',
       'watch',
       'scarf',
+      'khẩu trang',
+      'ô',
+      'dù che',
+      'cây dù',
+      'trâm',
+      'cài áo',
+      'choker',
+      'măng sét',
+      'khuy măng sét',
+      'dây đeo quần',
+      'bandana',
+      'scrunchie',
+      'cột tóc',
+      'bờm',
+      'găng',
+      'umbrella',
+      'mask',
     ] as const
   ).map((k): [string, Category] => [k, 'accessory']),
   // Áo (để cuối; "áo" chung chung)
@@ -157,106 +189,61 @@ const CATEGORY_TABLE: Table<Category> = [
 
 // ---------------------------------------------------------------- Màu
 
+const pairs = (id: ColorId, words: string[]): Table<ColorId> => words.map((w): [string, ColorId] => [w, id])
+
+
 const COLOR_TABLE: Table<ColorId> = [
-  ['trắng', 'white'],
-  ['white', 'white'],
-  ['trắng tinh', 'white'],
-  ['kem', 'cream'],
-  ['màu kem', 'cream'],
-  ['cream', 'cream'],
-  ['ngà', 'cream'],
-  ['trắng kem', 'cream'],
-  ['trắng sữa', 'cream'],
-  ['off white', 'cream'],
-  ['be', 'beige'],
-  ['màu be', 'beige'],
-  ['beige', 'beige'],
-  ['nude', 'beige'],
-  ['màu cát', 'beige'],
-  ['khaki', 'beige'],
-  ['nâu', 'brown'],
-  ['brown', 'brown'],
-  ['nâu đất', 'brown'],
-  ['cà phê', 'brown'],
-  ['camel', 'brown'],
-  ['socola', 'brown'],
-  ['chocolate', 'brown'],
-  ['xám', 'gray'],
-  ['ghi', 'gray'],
-  ['grey', 'gray'],
-  ['gray', 'gray'],
-  ['bạc', 'gray'],
-  ['silver', 'gray'],
-  ['tro', 'gray'],
-  ['đen', 'black'],
-  ['black', 'black'],
-  ['mun', 'black'],
-  ['navy', 'navy'],
-  ['xanh navy', 'navy'],
-  ['xanh than', 'navy'],
-  ['xanh tím than', 'navy'],
-  ['tím than', 'navy'],
-  ['xanh đen', 'navy'],
-  ['xanh đậm', 'navy'],
-  ['denim', 'denim'],
-  ['xanh jean', 'denim'],
-  ['xanh bò', 'denim'],
-  ['xanh', 'blue'],
-  ['xanh dương', 'blue'],
-  ['xanh da trời', 'blue'],
-  ['xanh biển', 'blue'],
-  ['xanh nước biển', 'blue'],
-  ['xanh lam', 'blue'],
-  ['xanh coban', 'blue'],
-  ['xanh baby', 'blue'],
-  ['blue', 'blue'],
-  ['xanh lá', 'green'],
-  ['xanh lá cây', 'green'],
-  ['xanh lục', 'green'],
-  ['xanh mint', 'green'],
-  ['xanh bạc hà', 'green'],
-  ['bạc hà', 'green'],
-  ['mint', 'green'],
-  ['xanh ngọc', 'green'],
-  ['xanh non', 'green'],
-  ['xanh két', 'green'],
-  ['green', 'green'],
-  ['xanh rêu', 'olive'],
-  ['rêu', 'olive'],
-  ['olive', 'olive'],
-  ['xanh olive', 'olive'],
-  ['xanh lính', 'olive'],
-  ['xanh quân đội', 'olive'],
-  ['đỏ', 'red'],
-  ['red', 'red'],
-  ['đỏ tươi', 'red'],
-  ['đỏ đô', 'burgundy'],
-  ['đô', 'burgundy'],
-  ['đỏ rượu', 'burgundy'],
-  ['đỏ rượu vang', 'burgundy'],
-  ['rượu vang', 'burgundy'],
-  ['đỏ mận', 'burgundy'],
-  ['mận', 'burgundy'],
-  ['đỏ đậm', 'burgundy'],
-  ['burgundy', 'burgundy'],
-  ['hồng', 'pink'],
-  ['pink', 'pink'],
-  ['hồng pastel', 'pink'],
-  ['hồng phấn', 'pink'],
-  ['vàng', 'yellow'],
-  ['yellow', 'yellow'],
-  ['vàng nhạt', 'yellow'],
-  ['vàng chanh', 'yellow'],
-  ['mù tạt', 'yellow'],
-  ['gold', 'yellow'],
-  ['cam', 'orange'],
-  ['orange', 'orange'],
-  ['cam đất', 'orange'],
-  ['cam cháy', 'orange'],
-  ['tím', 'purple'],
-  ['purple', 'purple'],
-  ['lavender', 'purple'],
-  ['oải hương', 'purple'],
+  // ----- Trung tính
+  ...pairs('white', ['trắng', 'white', 'trắng tinh', 'trắng muốt']),
+  ...pairs('cream', ['kem', 'màu kem', 'cream', 'ngà', 'trắng ngà', 'trắng kem', 'trắng sữa', 'off white', 'ivory']),
+  ...pairs('beige', ['be', 'màu be', 'beige', 'nude', 'màu cát', 'cát']),
+  ...pairs('khaki', ['khaki', 'màu kaki', 'xanh kaki', 'vàng kaki']),
+  ...pairs('camel', ['camel', 'nâu camel', 'nâu sữa', 'nâu bò', 'nâu caramel', 'caramel', 'cà phê sữa', 'nâu lạc đà', 'da bò']),
+  ...pairs('taupe', ['taupe', 'xám nâu', 'nâu xám', 'xám be', 'greige']),
+  ...pairs('brown', ['nâu', 'brown', 'nâu đất', 'nâu tây']),
+  ...pairs('chocolate', ['socola', 'sô cô la', 'chocolate', 'nâu đậm', 'nâu sẫm', 'nâu socola', 'cà phê', 'nâu cà phê']),
+  ...pairs('lightgray', ['xám nhạt', 'ghi nhạt', 'xám tro', 'tro', 'xám khói', 'light grey', 'light gray', 'melange']),
+  ...pairs('gray', ['xám', 'ghi', 'grey', 'gray']),
+  ...pairs('charcoal', ['xám than', 'xám đậm', 'ghi đậm', 'than chì', 'charcoal', 'xám chì', 'xám lông chuột', 'lông chuột']),
+  ...pairs('black', ['đen', 'black', 'mun', 'đen tuyền']),
+  ...pairs('navy', ['navy', 'xanh navy', 'xanh than', 'xanh tím than', 'tím than', 'xanh đen', 'xanh đậm']),
+  ...pairs('denim', ['denim', 'xanh jean', 'xanh bò', 'jean đậm', 'bò', 'màu bò']),
+  ...pairs('lightdenim', ['jean nhạt', 'xanh jean nhạt', 'jean bạc', 'jean sáng', 'bò nhạt', 'xanh bò nhạt', 'wash nhạt']),
+  // ----- Ánh kim
+  ...pairs('silver', ['bạc', 'silver', 'ánh bạc', 'nhũ bạc', 'màu bạc']),
+  ...pairs('gold', ['gold', 'vàng gold', 'nhũ vàng', 'vàng kim', 'ánh kim', 'vàng đồng', 'champagne', 'màu đồng']),
+  // ----- Đỏ & hồng
+  ...pairs('red', ['đỏ', 'red', 'đỏ tươi', 'đỏ cờ', 'đỏ son', 'đỏ ớt']),
+  ...pairs('burgundy', ['đỏ đô', 'đô', 'đỏ rượu', 'đỏ rượu vang', 'rượu vang', 'đỏ mận', 'đỏ đậm', 'burgundy', 'maroon', 'đỏ mận chín']),
+  ...pairs('coral', ['san hô', 'coral', 'đỏ cam', 'hồng cam', 'cam san hô', 'đỏ san hô']),
+  ...pairs('blush', ['hồng phấn', 'hồng pastel', 'hồng nhạt', 'hồng baby', 'baby pink', 'hồng sữa', 'hồng nude', 'blush']),
+  ...pairs('pink', ['hồng', 'pink']),
+  ...pairs('fuchsia', ['hồng cánh sen', 'cánh sen', 'hồng sen', 'hồng đậm', 'hồng neon', 'fuchsia', 'magenta', 'hồng tím', 'hot pink']),
+  ...pairs('dustyrose', ['hồng đất', 'hồng tro', 'hồng ruốc', 'dusty pink', 'dusty rose', 'hồng khói', 'hồng gỗ']),
+  // ----- Cam & vàng
+  ...pairs('orange', ['cam', 'orange', 'cam tươi']),
+  ...pairs('rust', ['cam đất', 'cam gạch', 'gạch', 'đỏ gạch', 'nâu gạch', 'cam cháy', 'rust', 'terracotta']),
+  ...pairs('peach', ['cam đào', 'đào', 'peach', 'cam nhạt', 'cam sữa', 'cam pastel', 'hồng đào']),
+  ...pairs('yellow', ['vàng', 'yellow', 'vàng tươi']),
+  ...pairs('mustard', ['vàng mù tạt', 'mù tạt', 'mustard', 'vàng nghệ', 'nghệ', 'vàng đất', 'vàng bò']),
+  ...pairs('butter', ['vàng bơ', 'vàng nhạt', 'vàng kem', 'vàng pastel', 'butter', 'vàng sữa']),
+  // ----- Xanh lá
+  ...pairs('lime', ['xanh chuối', 'xanh nõn chuối', 'nõn chuối', 'vàng chanh', 'xanh chanh', 'xanh neon', 'lime', 'dạ quang']),
+  ...pairs('green', ['xanh lá', 'xanh lá cây', 'xanh lục', 'xanh két', 'green', 'xanh cây']),
+  ...pairs('mint', ['xanh mint', 'mint', 'xanh bạc hà', 'bạc hà', 'xanh non', 'xanh lá nhạt', 'xanh pastel']),
+  ...pairs('sage', ['xanh xô thơm', 'xô thơm', 'sage', 'xanh xám', 'xanh lá xám', 'xanh matcha', 'matcha']),
+  ...pairs('olive', ['xanh rêu', 'rêu', 'olive', 'xanh olive', 'xanh lính', 'xanh quân đội', 'army']),
+  ...pairs('emerald', ['xanh lục bảo', 'lục bảo', 'emerald', 'xanh ngọc lục bảo', 'xanh lá đậm', 'xanh rừng']),
+  // ----- Xanh dương
+  ...pairs('turquoise', ['xanh ngọc', 'turquoise', 'xanh ngọc bích', 'xanh tiffany', 'tiffany', 'xanh aqua', 'aqua']),
+  ...pairs('teal', ['xanh cổ vịt', 'cổ vịt', 'teal', 'xanh lam ngọc', 'xanh petrol', 'xanh rêu biển']),
+  ...pairs('sky', ['xanh da trời', 'da trời', 'xanh trời', 'xanh baby', 'xanh nhạt', 'xanh dương nhạt', 'sky', 'baby blue', 'xanh biển nhạt']),
+  ...pairs('blue', ['xanh', 'xanh dương', 'xanh biển', 'xanh nước biển', 'xanh lam', 'blue']),
+  ...pairs('cobalt', ['xanh coban', 'coban', 'cobalt', 'xanh hoàng gia', 'xanh royal', 'royal blue', 'xanh dương đậm', 'xanh bích', 'xanh klein']),
+  // ----- Tím
+  ...pairs('lavender', ['tím lavender', 'lavender', 'oải hương', 'tím nhạt', 'tím pastel', 'tím khoai môn', 'khoai môn', 'tím lilac', 'lilac', 'tím sữa']),
+  ...pairs('purple', ['tím', 'purple', 'tím violet', 'violet']),
+  ...pairs('plum', ['tím mận', 'mận', 'plum', 'tím đậm', 'tím than đỏ', 'tím rượu', 'tím nho', 'nho']),
 ]
 
 const DENIM_HINT = makeContains(['jean', 'jeans', 'denim', 'quần bò', 'áo bò', 'váy bò', 'khoác bò'])
@@ -326,13 +313,16 @@ export function guessColor(name: string): ColorId | null {
   const m = matchColor(tokens)
   const isDenim = DENIM_HINT(tokens)
   if (m) {
-    // "quần jean xanh" → "xanh" ở đây là màu jean, không phải xanh dương.
-    const bareXanh = m.value === 'blue' && m.len === 1 && tokens[m.pos] === 'xanh'
-    if (bareXanh && isDenim) return 'denim'
+    // "quần jean xanh" → "xanh" ở đây là màu jean, không phải xanh dương;
+    // "quần jean xanh nhạt" → jean nhạt.
+    if (isDenim && (m.value === 'blue' || m.value === 'sky')) {
+      const light = m.value === 'sky' || tokens.includes('nhạt') || tokens.includes('nhat')
+      if (m.value === 'sky' || (m.len === 1 && tokens[m.pos] === 'xanh')) return light ? 'lightdenim' : 'denim'
+    }
     return m.value
   }
   if (isDenim) return 'denim'
-  if (KAKI_HINT(tokens)) return 'beige'
+  if (KAKI_HINT(tokens)) return 'khaki'
   return null
 }
 

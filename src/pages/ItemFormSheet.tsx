@@ -85,8 +85,13 @@ export function ItemFormSheet({
     if (!touched.season && 'season' in info && info.season) setSeason(info.season)
   }
 
-  const kindList = category ? kindsFor(category, gender, showAllKinds) : []
-  const hiddenKinds = category && gender !== 'all' ? kindsFor(category).length - kindsFor(category, gender, false).length : 0
+  // Kiểu hợp giới tính đứng trước. Thu gọn còn 12 ô (luôn giữ ô đang chọn), bấm "Xem thêm" để mở hết.
+  const allKinds = category ? kindsFor(category, gender) : []
+  const COLLAPSED = 12
+  const kindList = showAllKinds
+    ? allKinds
+    : [...allKinds.slice(0, COLLAPSED), ...allKinds.slice(COLLAPSED).filter((k) => k.id === kind)]
+  const hiddenKinds = showAllKinds ? 0 : allKinds.length - kindList.length
 
   const missing = [
     !name.trim() && 'tên',
@@ -229,13 +234,13 @@ export function ItemFormSheet({
                 )
               })}
             </div>
-            {hiddenKinds > 0 && (
+            {(hiddenKinds > 0 || showAllKinds) && allKinds.length > COLLAPSED && (
               <button
                 type="button"
-                className={cx(btn.base, btn.ghost, 'mt-1.5 min-h-10 w-full text-sm')}
+                className={cx(btn.base, btn.secondary, 'mt-2 min-h-10 w-full text-sm')}
                 onClick={() => setShowAllKinds((v) => !v)}
               >
-                {showAllKinds ? 'Ẩn bớt kiểu' : `Hiện thêm ${hiddenKinds} kiểu (thường dành cho ${gender === 'male' ? 'nữ' : 'nam'})`}
+                {showAllKinds ? 'Thu gọn' : `Xem thêm ${hiddenKinds} kiểu`}
               </button>
             )}
           </div>

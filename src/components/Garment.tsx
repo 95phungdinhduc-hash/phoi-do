@@ -32,6 +32,8 @@ export function garmentTint(color: ColorId): string {
   return `radial-gradient(75% 75% at 50% 40%, ${base}40, ${base}14 70%, transparent)`
 }
 
+const STAR = 'M0 -5.5 L1.6 -1.6 L5.5 -1.6 L2.4 0.9 L3.5 5 L0 2.6 L-3.5 5 L-2.4 0.9 L-5.5 -1.6 L-1.6 -1.6 Z'
+
 /** Màu vẽ hoạ tiết: tối trên nền sáng, sáng trên nền tối. */
 function patternInk(hex: string): string {
   return luminance(hex) > 0.55 ? mix(hex, '#000000', 0.5) : mix(hex, '#ffffff', 0.62)
@@ -120,12 +122,109 @@ function PatternDef({ id, pattern, hex, scale }: { id: string; pattern: Pattern;
           <path d="M26 22 Q36 20 40 28 Q38 38 30 38 Q22 34 26 22 Z" fill={mix(hex, '#3a3a10', 0.5)} opacity="0.8" />
         </>,
       )
+    case 'pinstripe':
+      return tile(6, 100, <rect width="0.9" height="100" fill={ink} opacity="0.6" />)
+    case 'houndstooth':
+      return tile(8, 8, <path d="M0 0 H4 V4 H0 Z M4 4 L8 4 L4 8 Z M0 4 L2 6 L0 8 Z M4 0 L6 2 L4 4 Z" fill={ink} opacity="0.7" />)
+    case 'geometric':
+      return tile(
+        14,
+        14,
+        <>
+          <path d="M7 0.8 L13.2 7 L7 13.2 L0.8 7 Z" fill="none" stroke={ink} strokeWidth="0.9" opacity="0.7" />
+          <path d="M7 4.5 L9.5 7 L7 9.5 L4.5 7 Z" fill={ink} opacity="0.45" />
+        </>,
+      )
+    case 'heart': {
+      const c = luminance(hex) > 0.55 ? '#e8507a' : '#ffffff'
+      return tile(
+        16,
+        16,
+        <path d="M8 12.5 L3.4 7.8 Q1.8 5.2 4.4 3.9 Q6.8 3 8 5.2 Q9.2 3 11.6 3.9 Q14.2 5.2 12.6 7.8 Z" fill={c} opacity="0.85" />,
+      )
+    }
+    case 'star': {
+      const c = luminance(hex) > 0.55 ? '#e8a317' : '#ffe08a'
+      return tile(16, 16, <path transform="translate(8 8) scale(0.85)" d={STAR} fill={c} opacity="0.9" />)
+    }
+    case 'leaf': {
+      const c = luminance(hex) > 0.55 ? '#3f9e5f' : '#8fd19e'
+      return tile(
+        26,
+        26,
+        <>
+          <ellipse cx="8" cy="9" rx="6" ry="2.6" fill={c} opacity="0.85" transform="rotate(-35 8 9)" />
+          <path d="M3.5 12 L12.5 6" stroke={mix(c, '#000000', 0.3)} strokeWidth="0.6" />
+          <ellipse cx="19" cy="19" rx="5.5" ry="2.4" fill={c} opacity="0.75" transform="rotate(30 19 19)" />
+        </>,
+      )
+    }
+    case 'ethnic':
+      return tile(
+        20,
+        12,
+        <>
+          <path d="M0 5 L5 1 L10 5 L15 1 L20 5" fill="none" stroke="#e0533d" strokeWidth="1.3" opacity="0.9" />
+          <path d="M5 6.5 L7 8.5 L5 10.5 L3 8.5 Z M15 6.5 L17 8.5 L15 10.5 L13 8.5 Z" fill="#f2c14e" opacity="0.95" />
+          <rect y="11.2" width="20" height="0.8" fill={ink} opacity="0.6" />
+        </>,
+      )
+    case 'zebra':
+      return tile(
+        20,
+        20,
+        <>
+          <path d="M0 2 Q5 5 10 2 T20 2 V5 Q15 8 10 5 T0 5 Z" fill={ink} opacity="0.85" />
+          <path d="M0 12 Q5 9 10 12 T20 12 V15 Q15 12 10 15 T0 15 Z" fill={ink} opacity="0.85" />
+        </>,
+      )
+    case 'cow':
+      return tile(
+        30,
+        30,
+        <>
+          <path d="M3 4 Q9 1 12 6 Q13 11 7 12 Q1 11 3 4 Z" fill={ink} opacity="0.85" />
+          <path d="M18 15 Q25 12 28 18 Q28 25 21 25 Q15 23 18 15 Z" fill={ink} opacity="0.85" />
+          <path d="M4 22 Q7 20 9 23 Q8 27 5 26 Z" fill={ink} opacity="0.85" />
+        </>,
+      )
+    case 'tiedye':
+      return tile(
+        40,
+        40,
+        <>
+          <circle cx="20" cy="20" r="6" fill="none" stroke="#ff7aa2" strokeWidth="4" opacity="0.5" />
+          <circle cx="20" cy="20" r="12" fill="none" stroke="#7cc7ff" strokeWidth="4" opacity="0.5" />
+          <circle cx="20" cy="20" r="18" fill="none" stroke="#ffd36e" strokeWidth="4" opacity="0.5" />
+        </>,
+      )
+    case 'lace': {
+      const c = luminance(hex) > 0.55 ? mix(hex, '#000000', 0.3) : mix(hex, '#ffffff', 0.55)
+      return tile(
+        12,
+        12,
+        <>
+          <circle cx="6" cy="6" r="4" fill="none" stroke={c} strokeWidth="0.8" opacity="0.8" />
+          <circle cx="6" cy="6" r="1.3" fill={c} opacity="0.7" />
+          <circle cx="0" cy="0" r="1.6" fill="none" stroke={c} strokeWidth="0.6" opacity="0.7" />
+          <circle cx="12" cy="12" r="1.6" fill="none" stroke={c} strokeWidth="0.6" opacity="0.7" />
+        </>,
+      )
+    }
+    case 'sequin':
+      return tile(
+        6,
+        6,
+        <>
+          <circle cx="1.5" cy="1.5" r="1.3" fill="#ffffff" opacity="0.6" />
+          <circle cx="4.5" cy="4.5" r="1.2" fill={ink} opacity="0.35" />
+          <circle cx="4.5" cy="1.5" r="0.5" fill="#ffffff" opacity="0.9" />
+        </>,
+      )
     default:
       return null
   }
 }
-
-const STAR = 'M0 -5.5 L1.6 -1.6 L5.5 -1.6 L2.4 0.9 L3.5 5 L0 2.6 L-3.5 5 L-2.4 0.9 L-5.5 -1.6 L-1.6 -1.6 Z'
 
 /** Vị trí hình in (hoạ tiết "in hình/chữ") theo loại đồ. */
 const GRAPHIC_Y: Partial<Record<Category, number>> = { top: 46, outerwear: 50, dress: 28, bottom: 30 }
@@ -151,6 +250,7 @@ export function Garment({
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const shape = SHAPES[itemKind({ kind, name, category })]
   const hex = COLORS[color].hex
+  const metallic = COLORS[color].tone === 'metallic'
   const lum = luminance(hex)
   const veryLight = lum > 0.85
   const veryDark = lum < 0.16
@@ -165,11 +265,21 @@ export function Garment({
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
       <defs>
-        <linearGradient id={`${uid}s`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.38" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.12" />
-        </linearGradient>
+        {metallic ? (
+          <linearGradient id={`${uid}s`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.7" />
+            <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.55" stopColor="#fff" stopOpacity="0.45" />
+            <stop offset="0.75" stopColor="#000" stopOpacity="0.15" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0.3" />
+          </linearGradient>
+        ) : (
+          <linearGradient id={`${uid}s`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.38" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.12" />
+          </linearGradient>
+        )}
         {hasPattern && <PatternDef id={`${uid}p`} pattern={pattern} hex={hex} />}
         {pattern === 'graphic' && (
           <clipPath id={`${uid}c`}>

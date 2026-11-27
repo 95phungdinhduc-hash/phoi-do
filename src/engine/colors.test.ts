@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accentRelation, analyzeColors, COLORS, COLOR_IDS, hueDistance, isNeutral } from './colors'
+import { accentRelation, analyzeColors, COLOR_GROUPS, COLORS, COLOR_IDS, hueDistance, isNeutral } from './colors'
 
 describe('bảng màu', () => {
   it('có đủ màu, mã hex hợp lệ', () => {
@@ -14,6 +14,29 @@ describe('bảng màu', () => {
     for (const id of ['red', 'pink', 'yellow', 'green', 'blue', 'purple', 'orange'] as const) {
       expect(isNeutral(id)).toBe(false)
     }
+  })
+})
+
+describe('bảng màu mở rộng', () => {
+  it('có ít nhất 40 màu, chia nhóm đủ và không trùng', () => {
+    expect(COLOR_IDS.length).toBeGreaterThanOrEqual(40)
+    const grouped = COLOR_GROUPS.flatMap((g) => g.ids)
+    expect(new Set(grouped).size).toBe(grouped.length)
+    expect([...grouped].sort()).toEqual([...COLOR_IDS].sort())
+  })
+
+  it('ánh kim (bạc, vàng gold) và camel, xám than là trung tính', () => {
+    for (const id of ['silver', 'gold', 'camel', 'charcoal', 'khaki', 'lightdenim'] as const) expect(isNeutral(id)).toBe(true)
+  })
+
+  it('hai màu cùng tông pastel / tông đất được khen', () => {
+    const pastel = analyzeColors(['blush', 'lavender', 'white'])
+    expect(pastel.sameTone).toBe('pastel')
+    const earth = analyzeColors(['rust', 'olive', 'cream'])
+    expect(earth.sameTone).toBe('earth')
+    const mixed = analyzeColors(['fuchsia', 'lime', 'white'])
+    expect(mixed.sameTone).toBeUndefined()
+    expect(pastel.score).toBeGreaterThan(mixed.score)
   })
 })
 

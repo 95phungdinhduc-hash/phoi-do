@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { COLOR_IDS, COLORS, type ColorId } from '../engine'
-import { luminance } from './Garment'
+import { COLOR_GROUPS, COLORS, type ColorId } from '../engine'
+import { luminance, mix } from './Garment'
 import { IconCheck } from './Icons'
 
 /** Lớp CSS cho các kiểu nút. Mọi nút cao tối thiểu 44px để dễ bấm trên điện thoại. */
@@ -24,11 +24,18 @@ export const card = 'surface rounded-[28px]'
 /** Màu sáng thì dùng chữ/dấu tối bên trên. */
 export const isLightHex = (hex: string) => luminance(hex) > 0.6
 
+/** Nền ô màu: màu ánh kim (bạc, vàng gold) có hiệu ứng óng ánh. */
+export function swatchBackground(color: ColorId): string {
+  const c = COLORS[color]
+  if (c.tone !== 'metallic') return c.hex
+  return `linear-gradient(135deg, ${mix(c.hex, '#ffffff', 0.6)} 0%, ${c.hex} 45%, ${mix(c.hex, '#000000', 0.25)} 70%, ${mix(c.hex, '#ffffff', 0.35)} 100%)`
+}
+
 export function Swatch({ color, className = 'size-5' }: { color: ColorId; className?: string }) {
   return (
     <span
       className={cx('inline-block shrink-0 rounded-full ring-1 ring-ink/15 dark:ring-white/25', className)}
-      style={{ background: COLORS[color].hex }}
+      style={{ background: swatchBackground(color) }}
       aria-hidden="true"
     />
   )
@@ -65,38 +72,45 @@ export function Chip({
 
 export function ColorPicker({ value, onChange }: { value: ColorId | null; onChange: (c: ColorId) => void }) {
   return (
-    <div role="radiogroup" aria-label="Màu chính" className="grid grid-cols-5 gap-1.5 min-[420px]:grid-cols-6">
-      {COLOR_IDS.map((id) => {
-        const c = COLORS[id]
-        const selected = value === id
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            aria-label={c.label}
-            onClick={() => onChange(id)}
-            className={cx(
-              'flex min-h-11 flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 transition',
-              selected ? 'bg-fuchsia-500/10 dark:bg-fuchsia-400/12' : 'hover:bg-ink/5 dark:hover:bg-white/6',
-            )}
-          >
-            <span
-              className={cx(
-                'flex size-9 items-center justify-center rounded-full shadow-sm ring-1 ring-ink/15 transition dark:ring-white/25',
-                selected && 'scale-110 ring-[3px] ring-fuchsia-500 ring-offset-2 ring-offset-paper dark:ring-fuchsia-400 dark:ring-offset-night',
-              )}
-              style={{ background: c.hex }}
-            >
-              {selected && <IconCheck className={cx('size-4', isLightHex(c.hex) ? 'text-ink' : 'text-white')} />}
-            </span>
-            <span className={cx('text-center text-[11px] leading-tight', selected ? 'font-semibold text-ink dark:text-white' : 'text-ink/65 dark:text-zinc-400')}>
-              {c.label}
-            </span>
-          </button>
-        )
-      })}
+    <div role="radiogroup" aria-label="Màu chính" className="space-y-3">
+      {COLOR_GROUPS.map((g) => (
+        <div key={g.label}>
+          <p className="mb-1 px-1 text-[11px] font-semibold tracking-wide text-ink/45 uppercase dark:text-zinc-500">{g.label}</p>
+          <div className="grid grid-cols-5 gap-1.5 min-[420px]:grid-cols-6">
+            {g.ids.map((id) => {
+              const c = COLORS[id]
+              const selected = value === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-label={c.label}
+                  onClick={() => onChange(id)}
+                  className={cx(
+                    'flex min-h-11 flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 transition',
+                    selected ? 'bg-fuchsia-500/10 dark:bg-fuchsia-400/12' : 'hover:bg-ink/5 dark:hover:bg-white/6',
+                  )}
+                >
+                  <span
+                    className={cx(
+                      'flex size-9 items-center justify-center rounded-full shadow-sm ring-1 ring-ink/15 transition dark:ring-white/25',
+                      selected && 'scale-110 ring-[3px] ring-fuchsia-500 ring-offset-2 ring-offset-paper dark:ring-fuchsia-400 dark:ring-offset-night',
+                    )}
+                    style={{ background: swatchBackground(id) }}
+                  >
+                    {selected && <IconCheck className={cx('size-4', isLightHex(c.hex) ? 'text-ink' : 'text-white')} />}
+                  </span>
+                  <span className={cx('text-center text-[11px] leading-tight', selected ? 'font-semibold text-ink dark:text-white' : 'text-ink/65 dark:text-zinc-400')}>
+                    {c.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

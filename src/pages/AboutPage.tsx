@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { IconDownload, IconShield, IconSparkles } from '../components/Icons'
 import { BrandDots, btn, card, cx, Wordmark } from '../components/ui'
 
-const VERSION = '1.2'
+const VERSION = '1.3'
 
 function Block({ icon, title, children }: { icon?: ReactNode; title: string; children: ReactNode }) {
   return (
