@@ -1,0 +1,173 @@
+# Phối Đồ 👗 — gợi ý phối đồ từ tủ đồ của bạn
+
+Web app tiếng Việt, ưu tiên điện thoại: nhập các món đồ bạn có, chọn **dịp** và **thời tiết**, app gợi ý
+nhiều bộ phối kèm **điểm** và **một câu giải thích** vì sao hợp. Miễn phí, không cần đăng nhập, dữ liệu
+chỉ nằm trên máy người dùng.
+
+- Chạy hoàn toàn trên trình duyệt (site tĩnh, không server, không database).
+- Cài được lên màn hình chính iPhone/Android (PWA), vẫn mở được khi mạng yếu/mất mạng.
+- Tự đổi giao diện sáng/tối theo cài đặt của máy.
+
+## Tính năng
+
+| Tab | Làm được gì |
+| --- | --- |
+| **Tủ đồ** | Thêm / sửa / xoá món (tên, loại, màu, phong cách, mùa). Gõ tên là app tự đoán loại + màu. **Nhập nhanh**: dán nhiều dòng, mỗi dòng một món, app đoán rồi cho sửa trước khi lưu. **Tủ đồ mẫu** ~17 món để thử. **Xuất/nhập file JSON** để sao lưu, chuyển máy. |
+| **Phối đồ** | Chọn dịp (Đi làm, Đi chơi, Hẹn hò, Đi tiệc, Thể thao, Ở nhà) + thời tiết (Nóng, Mát, Lạnh) → 6 bộ gợi ý, sắp xếp theo điểm. Nút **Phối lại**, **♥ Lưu**, **Chia sẻ** (Web Share hoặc sao chép). |
+| **Yêu thích** | Xem lại các bộ đã lưu (vẫn còn dù món đã bị xoá khỏi tủ). |
+| **ⓘ Giới thiệu** | Cách dùng, quyền riêng tư, hướng dẫn cài lên màn hình chính. |
+
+### Luật phối đồ (tóm tắt)
+
+- Mỗi bộ = (Áo + Quần/Chân váy) **hoặc** Váy/Đầm, + Giày, + Áo khoác (khi trời mát/lạnh), + Túi, + Phụ kiện (tuỳ chọn).
+- **Màu (45% điểm):** màu trung tính (trắng, kem, be, nâu, xám, đen, navy, xanh jean) hợp mọi màu. Đẹp nhất khi có 0–1 màu nổi;
+  2 màu nổi chỉ được điểm cao nếu *tương đồng* (gần nhau trên bánh xe màu) hoặc *tương phản bổ trợ* (đối diện nhau);
+  từ 3 màu nổi bị trừ mạnh. Có thưởng cho các cặp kinh điển (trắng – navy, đen – be, xám – hồng…).
+- **Hợp dịp (35%):** mỗi phong cách có mức độ hợp với từng dịp (ví dụ Công sở rất hợp Đi làm).
+- **Hợp thời tiết (20%):** món mùa nóng giữa trời lạnh bị trừ; trời lạnh thì ưu tiên có áo khoác.
+- Chọn các bộ **đa dạng** (hạn chế lặp lại cùng một món) và có chút ngẫu nhiên để "Phối lại" ra bộ mới.
+
+## Chạy trên máy tính (cho người phát triển)
+
+Cần [Node.js](https://nodejs.org) 20.19 trở lên.
+
+```bash
+npm install        # cài thư viện (chỉ cần lần đầu)
+npm run dev        # chạy thử ở http://localhost:5173
+npm test           # chạy bộ test (luật màu, bộ đoán tiếng Việt, bộ sinh outfit, sao lưu)
+npm run build      # build ra thư mục dist/ (site tĩnh)
+npm run preview    # xem thử bản build ở http://localhost:4173 (có service worker)
+```
+
+## Cấu trúc thư mục
+
+```
+src/
+  engine/          ← BỘ MÁY PHỐI ĐỒ (độc lập với giao diện)
+    catalog.ts       loại đồ, phong cách, mùa, dịp, thời tiết + nhãn tiếng Việt
+    colors.ts        bảng màu + luật phối màu + chấm điểm màu
+    parse.ts         đoán Loại/Màu/Phong cách/Mùa từ tên tiếng Việt (cả khi gõ không dấu)
+    score.ts         chấm điểm một bộ (màu + dịp + thời tiết)
+    explain.ts       viết câu giải thích ngắn
+    generate.ts      sinh các bộ đồ, chọn bộ đa dạng
+    index.ts         giao diện OutfitEngine (chỗ cắm "Nhờ AI phối" sau này)
+    *.test.ts        test
+  pages/           ← các màn hình (Tủ đồ, Phối đồ, Yêu thích, Giới thiệu, form…)
+  components/      ← nút, thẻ outfit, bảng trượt, thông báo…
+  lib/             ← lưu localStorage, xuất/nhập JSON, chia sẻ
+  data/sample.ts   ← tủ đồ mẫu
+public/            ← icon, manifest PWA, ảnh chia sẻ
+pwa/sw-template.js ← mẫu service worker (tự sinh dist/sw.js khi build)
+vercel.json        ← header bảo mật + cache cho Vercel
+```
+
+## Đưa web lên mạng (Vercel, miễn phí, chạy 24/7)
+
+Web là site tĩnh nên Vercel phục vụ trực tiếp — **máy tính của bạn không cần bật**.
+
+1. **Đưa code lên GitHub** (một lần): tạo repo `phoi-do` trên GitHub rồi đẩy code lên:
+   ```bash
+   git remote add origin https://github.com/<tên-github-của-bạn>/phoi-do.git
+   git push -u origin main
+   ```
+   (Hoặc dùng GitHub CLI: `gh repo create phoi-do --private --source=. --push`.)
+2. **Kết nối Vercel** (một lần): vào <https://vercel.com/new> → *Continue with GitHub* → chọn repo `phoi-do`
+   → **Import**. Vercel tự nhận ra Vite (Build: `npm run build`, Output: `dist`) → bấm **Deploy**.
+3. Sau ~1 phút bạn có link dạng `https://phoi-do-xxx.vercel.app`. Đổi tên miền con trong
+   *Project → Settings → Domains* nếu muốn.
+
+## Cập nhật web sau này
+
+Vercel đã nối với GitHub nên **mỗi lần push lên nhánh `main` là web tự deploy lại** (khoảng 1 phút):
+
+```bash
+# sửa code xong…
+npm test && npm run build      # kiểm tra không lỗi
+git add -A
+git commit -m "Mô tả thay đổi"
+git push
+```
+
+- Sửa nhỏ (ví dụ chữ trong README) có thể sửa thẳng trên github.com → *Commit changes* → web cũng tự cập nhật.
+- Push lên nhánh khác (không phải `main`) → Vercel tạo **bản xem trước** với link riêng, không ảnh hưởng web chính.
+- Deploy hỏng? Vào Vercel → *Deployments* → chọn bản cũ → **Promote to Production** để quay lại.
+- Người dùng đã cài app lên màn hình chính sẽ nhận bản mới ở lần mở kế tiếp khi có mạng.
+
+## Quyền riêng tư
+
+- Tủ đồ, bộ yêu thích, lựa chọn dịp/thời tiết lưu trong `localStorage` của trình duyệt, **không gửi đi đâu**.
+- Không tài khoản, không cookie theo dõi, không quảng cáo, không công cụ phân tích.
+- `vercel.json` đặt Content-Security-Policy chỉ cho phép tải tài nguyên từ chính trang web.
+
+## Thêm AI sau này ("Nhờ AI phối") — CHƯA bật
+
+Phần phối đồ đã tách thành module `src/engine/` với giao diện chung:
+
+```ts
+// src/engine/index.ts
+export interface OutfitEngine {
+  id: string
+  label: string
+  mix(items: WardrobeItem[], request: MixRequest): Promise<Outfit[]>
+}
+export const ruleEngine: OutfitEngine = { … }   // hiện tại: phối theo luật màu, chạy trên máy
+```
+
+Để thêm AI, tạo `aiEngine` cùng kiểu, gọi tới **API của chính web này** (`/api/ai-outfits`), rồi thêm một công
+tắc "Nhờ AI phối" ở trang Phối đồ. **Nguyên tắc an toàn bắt buộc:**
+
+1. **Không bao giờ để API key trong code frontend.** Mọi thứ trong `src/` đều bị gửi xuống trình duyệt người
+   dùng — ai cũng đọc được. Cũng **không** đặt key trong biến môi trường có tiền tố `VITE_` (Vite sẽ nhúng
+   chúng vào frontend).
+2. **Gọi AI qua Vercel Serverless Function**: tạo file `api/ai-outfits.ts` ở thư mục gốc. Code này chạy trên
+   máy chủ Vercel, người dùng không thấy.
+3. **Key để trong biến môi trường của Vercel**: *Project → Settings → Environment Variables* → thêm
+   `GEMINI_API_KEY` (hoặc `OPENROUTER_API_KEY`). Không commit file `.env` lên GitHub.
+4. **Giới hạn số lượt mỗi người mỗi ngày** (ví dụ 10 lượt/IP/ngày) để không bị lạm dụng làm cháy tiền/hạn mức:
+   dùng Upstash Redis (cài từ *Vercel → Storage/Marketplace*, miễn phí ở mức nhỏ) với thư viện `@upstash/ratelimit`.
+5. Kiểm tra dữ liệu gửi lên (tối đa ~200 món, tên ≤ 120 ký tự), giới hạn độ dài câu trả lời, chỉ gửi tên/loại/màu
+   (không gửi thông tin cá nhân). Đặt **giới hạn chi tiêu** trong trang quản lý của Gemini/OpenRouter.
+6. Cập nhật trang "Giới thiệu & Quyền riêng tư": khi người dùng **chủ động bật** chế độ AI, danh sách món đồ sẽ
+   được gửi tới nhà cung cấp AI để xử lý.
+7. Nếu AI lỗi hoặc hết lượt → tự quay về `ruleEngine` để app vẫn dùng được.
+
+Phác thảo (cần đối chiếu tài liệu mới nhất của Vercel/Gemini/Upstash khi làm thật):
+
+```ts
+// api/ai-outfits.ts — chạy trên server Vercel, KHÔNG nằm trong src/
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
+
+const ratelimit = new Ratelimit({
+  redis: Redis.fromEnv(),                      // UPSTASH_REDIS_REST_URL / _TOKEN trong biến môi trường Vercel
+  limiter: Ratelimit.fixedWindow(10, '1 d'),   // 10 lượt / người / ngày
+})
+
+export async function POST(request: Request): Promise<Response> {
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const { success } = await ratelimit.limit(`ai:${ip}`)
+  if (!success) return Response.json({ error: 'Hết lượt hôm nay, mai thử lại nhé.' }, { status: 429 })
+
+  const body = await request.json().catch(() => null)
+  // TODO: kiểm tra body.items (mảng ≤ 200 món, mỗi món {name, category, color}), body.occasion, body.weather
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY! },
+      body: JSON.stringify({ /* prompt: tủ đồ + dịp + thời tiết, yêu cầu trả về JSON các bộ */ }),
+    },
+  )
+  if (!res.ok) return Response.json({ error: 'AI đang bận, thử lại sau.' }, { status: 502 })
+  // TODO: đọc kết quả, kiểm tra mọi id món có thật trong tủ, trả về đúng kiểu Outfit[]
+  return Response.json({ outfits: [] })
+}
+```
+
+## Kiểm thử đã có
+
+- `src/engine/colors.test.ts` — luật phối màu (trung tính, tương đồng/tương phản, chỏi màu, cặp kinh điển, giới hạn điểm).
+- `src/engine/parse.test.ts` — đoán Loại/Màu từ tiếng Việt (có dấu, không dấu, "quần jean xanh" → xanh jean, "chân váy" → Quần…).
+- `src/engine/generate.test.ts` — bộ đồ hợp lệ, sắp xếp theo điểm, không trùng, "Phối lại" ra bộ khác, thời tiết/dịp được tôn trọng.
+- `src/lib/backup.test.ts` — xuất/nhập file JSON, bỏ qua dữ liệu hỏng.

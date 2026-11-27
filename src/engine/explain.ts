@@ -1,0 +1,79 @@
+/**
+ * Viết một câu giải thích ngắn vì sao bộ đồ hợp, ví dụ:
+ * "Trắng – navy là cặp cổ điển, giày trắng giữ tổng thể sáng."
+ */
+import type { Weather } from './catalog'
+import { COLORS, type ColorAnalysis, type ColorId } from './colors'
+import type { OutfitParts } from './types'
+
+const name = (id: ColorId) => COLORS[id].label
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+
+function joinColors(ids: ColorId[]): string {
+  return ids.map(name).join(' – ')
+}
+
+function colorClause(parts: OutfitParts, a: ColorAnalysis): string {
+  if (a.classic) return a.classic.phrase
+
+  const { accents, neutrals } = a
+  if (accents.length === 0) {
+    if (neutrals.length === 1) return `Cả bộ một tông ${name(neutrals[0])} gọn gàng, sang`
+    return `Tông trung tính ${joinColors(neutrals.slice(0, 3))} tối giản, dễ mặc`
+  }
+  if (accents.length === 1) {
+    const accent = accents[0]
+    if (a.echo === accent) {
+      const pieces = Object.values(parts).filter((p) => p?.color === accent)
+      if (pieces.length >= 2) {
+        return `Màu ${name(accent)} lặp lại ở ${lower(pieces[0]!.name)} và ${lower(pieces[1]!.name)} tạo nhịp màu có chủ đích`
+      }
+    }
+    const base = neutrals.length ? ` trên nền ${joinColors(neutrals.slice(0, 2))}` : ''
+    return `${cap(name(accent))} làm điểm nhấn${base}`
+  }
+  if (accents.length === 2) {
+    const pair = `${cap(name(accents[0]))} – ${name(accents[1])}`
+    switch (a.relation) {
+      case 'complementary':
+        return `${pair} tương phản bổ trợ, nổi bật mà không chỏi`
+      case 'analogous':
+        return `${pair} gần nhau trên bánh xe màu nên rất liền mạch`
+      case 'clash':
+        return `${pair} hơi chỏi nhau, thử đổi một món sang màu trung tính`
+      default:
+        return `${pair} hài hoà`
+    }
+  }
+  return `Hơi nhiều màu nổi (${joinColors(accents)}), thử bớt một màu cho gọn mắt`
+}
+
+function shoeClause(parts: OutfitParts, a: ColorAnalysis): string | null {
+  const shoes = parts.shoes
+  if (!shoes) return null
+  const sc = shoes.color
+  const lowerPiece = parts.bottom ?? parts.dress
+  // Cặp kinh điển được tạo bởi chính đôi giày (ví dụ đầm đen + giày trắng) thì khỏi nhắc lại.
+  const others = [parts.top, parts.bottom, parts.dress, parts.outerwear].map((p) => p?.color)
+  if (a.classic && (a.classic.a === sc || a.classic.b === sc) && !others.includes(sc)) return null
+  if (sc === 'white') return 'giày trắng giữ tổng thể sáng'
+  if (lowerPiece && lowerPiece.color === sc) return `giày ${name(sc)} cùng màu ${parts.dress ? 'váy' : 'quần'} giúp dáng trông cao hơn`
+  if (sc === 'black') return 'giày đen chốt lại gọn gàng'
+  if (sc === 'brown') return 'giày nâu thêm nét chỉn chu'
+  if (sc === 'beige' || sc === 'cream') return `giày ${name(sc)} nhẹ nhàng, dễ đi cùng`
+  if (!COLORS[sc].neutral) {
+    const echo = [parts.top, parts.bottom, parts.dress, parts.outerwear, parts.bag].find((p) => p?.color === sc)
+    if (echo) return `giày ${name(sc)} lặp lại màu của ${lower(echo.name)}`
+    return `giày ${name(sc)} là điểm nhấn vui mắt`
+  }
+  return `giày ${name(sc)} trung tính dễ hoà hợp`
+}
+
+export function explainOutfit(parts: OutfitParts, analysis: ColorAnalysis, weather: Weather): string {
+  const clauses = [colorClause(parts, analysis)]
+  const shoe = shoeClause(parts, analysis)
+  if (shoe) clauses.push(shoe)
+  if (parts.outerwear && weather === 'cold') clauses.push(`thêm ${lower(parts.outerwear.name)} cho ấm`)
+  return clauses.join(', ') + '.'
+}
