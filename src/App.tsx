@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { IconBack, IconHanger, IconHeart, IconInfo, IconSparkles } from './components/Icons'
+import { GenderSheet } from './components/GenderSheet'
 import { useToast } from './components/Toast'
 import { cx, Wordmark } from './components/ui'
-import { sampleWardrobe } from './data/sample'
-import { ruleEngine, type Outfit, type WardrobeItem } from './engine'
+import { sampleFor } from './data/sample'
+import { GENDER_EMOJI, GENDER_LABEL, itemKind, ruleEngine, type Gender, type Outfit, type WardrobeItem } from './engine'
 import { downloadBackup, type BackupData } from './lib/backup'
 import { outfitShareText, shareText, type ShareableOutfit } from './lib/share'
 import {
@@ -49,7 +50,10 @@ export default function App() {
   const [results, setResults] = useState<Outfit[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
+  // Lần đầu mở app (chưa chọn giới tính) → hiện màn chào để chọn Nữ / Nam / Tất cả.
+  const [genderSheet, setGenderSheet] = useState<'welcome' | 'change' | null>(() => (loadPrefs().gender ? null : 'welcome'))
   const warnedStorage = useRef(false)
+  const gender: Gender = prefs.gender ?? 'all'
 
   // ----- Điều hướng bằng hash (#/tu-do …) để nút Back của điện thoại hoạt động
   useEffect(() => {
@@ -98,7 +102,7 @@ export default function App() {
 
   function loadSample() {
     const ids = new Set(items.map((i) => i.id))
-    const fresh = sampleWardrobe().filter((s) => !ids.has(s.id))
+    const fresh = sampleFor(gender).filter((s) => !ids.has(s.id))
     if (fresh.length === 0) {
       notify('Tủ đồ mẫu đã có sẵn')
       return
@@ -149,7 +153,7 @@ export default function App() {
     try {
       const seed = Math.floor(Math.random() * 2 ** 31)
       const avoid = reshuffle && results ? results.map((o) => o.signature) : undefined
-      setResults(await ruleEngine.mix(items, { ...p, seed, avoid }))
+      setResults(await ruleEngine.mix(items, { ...p, gender: p.gender ?? 'all', seed, avoid }))
     } finally {
       setBusy(false)
     }
@@ -158,6 +162,13 @@ export default function App() {
   function changePrefs(p: Prefs) {
     setPrefs(p)
     if (results) void mix(false, p) // đang xem kết quả → phối lại theo lựa chọn mới
+  }
+
+  function chooseGender(g: Gender) {
+    const wasWelcome = genderSheet === 'welcome'
+    setGenderSheet(null)
+    changePrefs({ ...prefs, gender: g })
+    notify(wasWelcome ? `Đã chọn phối đồ cho: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]} ${GENDER_EMOJI[g]}` : `Phối đồ cho: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]}`)
   }
 
   // ----- Yêu thích & chia sẻ
@@ -178,7 +189,14 @@ export default function App() {
       weather: prefs.weather,
       score: o.score.total,
       explanation: o.explanation,
-      items: o.items.map(({ id, name, category, color }) => ({ id, name, category, color })),
+      items: o.items.map((i) => ({
+        id: i.id,
+        name: i.name,
+        category: i.category,
+        color: i.color,
+        kind: itemKind(i),
+        ...(i.pattern && i.pattern !== 'solid' ? { pattern: i.pattern } : {}),
+      })),
     }
     setFavorites((cur) => [fav, ...cur])
     notify('Đã lưu vào Yêu thích ♥')
@@ -228,6 +246,17 @@ export default function App() {
             </a>
           )}
           {route !== 'gioi-thieu' && (
+            <button
+              type="button"
+              onClick={() => setGenderSheet('change')}
+              aria-label={`Phối đồ cho: ${gender === 'all' ? 'cả nam và nữ' : GENDER_LABEL[gender]}. Bấm để đổi`}
+              className="flex min-h-9 items-center gap-1 rounded-full border border-ink/10 bg-white/70 px-3 text-[13px] font-semibold text-ink/75 shadow-sm transition active:scale-95 dark:border-white/10 dark:bg-white/8 dark:text-zinc-200"
+            >
+              <span aria-hidden="true">{GENDER_EMOJI[gender]}</span>
+              {gender === 'all' ? 'Tất cả' : GENDER_LABEL[gender]}
+            </button>
+          )}
+          {route !== 'gioi-thieu' && (
             <a
               href="#/gioi-thieu"
               aria-label="Giới thiệu & Quyền riêng tư"
@@ -243,6 +272,7 @@ export default function App() {
         {route === 'tu-do' && (
           <WardrobePage
             items={items}
+            gender={gender}
             onSaveItem={(item) =>
               changeItems((cur) => (cur.some((i) => i.id === item.id) ? cur.map((i) => (i.id === item.id ? item : i)) : [...cur, item]))
             }
@@ -261,6 +291,8 @@ export default function App() {
           <MixerPage
             items={items}
             prefs={prefs}
+            gender={gender}
+            onChangeGender={() => setGenderSheet('change')}
             onPrefsChange={changePrefs}
             results={results}
             busy={busy}
@@ -268,7 +300,13 @@ export default function App() {
             favoriteSignatures={favoriteSignatures}
             onToggleFavorite={toggleFavorite}
             onShare={(o) =>
-              void share({ items: o.items, score: o.score.total, explanation: o.explanation, ...prefs })
+              void share({
+                items: o.items.map((i) => ({ ...i, kind: itemKind(i) })),
+                score: o.score.total,
+                explanation: o.explanation,
+                occasion: prefs.occasion,
+                weather: prefs.weather,
+              })
             }
             onGoWardrobe={() => go('tu-do')}
             onLoadSample={loadSample}
@@ -281,6 +319,18 @@ export default function App() {
           <AboutPage canInstall={!!installEvent} onInstall={() => void install()} itemCount={items.length} onExport={exportBackup} />
         )}
       </main>
+
+      {genderSheet && (
+        <GenderSheet
+          welcome={genderSheet === 'welcome'}
+          value={prefs.gender}
+          onChoose={chooseGender}
+          onClose={() => {
+            if (!prefs.gender) changePrefs({ ...prefs, gender: 'all' })
+            setGenderSheet(null)
+          }}
+        />
+      )}
 
       <nav aria-label="Điều hướng chính" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(10px+env(safe-area-inset-bottom))]">
         <div className="pointer-events-auto mx-auto grid h-[68px] max-w-md grid-cols-3 items-center rounded-[26px] border border-ink/8 bg-white/80 shadow-xl shadow-fuchsia-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#1a1422]/85 dark:shadow-black/40">

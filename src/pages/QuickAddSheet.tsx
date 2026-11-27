@@ -15,8 +15,16 @@ import {
   SEASON_LABEL,
   SEASONS,
   STYLE_LABEL,
+  guessKind,
+  isKindId,
+  kindInfo,
+  kindsFor,
+  PATTERN_LABEL,
   type Category,
   type ColorId,
+  type Gender,
+  type KindId,
+  type Pattern,
   type Season,
   type Style,
   type WardrobeItem,
@@ -30,6 +38,8 @@ interface Row {
   color: ColorId | null
   season: Season
   styles: Style[]
+  kind: KindId | null
+  pattern: Pattern
 }
 
 const MAX_ROWS = 200
@@ -39,9 +49,11 @@ const selectCls = cx(field, 'appearance-none pr-7 text-[15px]')
 
 /** Dán danh sách nhiều món (mỗi dòng một món) → app đoán Loại & Màu → người dùng sửa lại → lưu. */
 export function QuickAddSheet({
+  gender,
   onClose,
   onSaveMany,
 }: {
+  gender: Gender
   onClose: () => void
   onSaveMany: (items: WardrobeItem[]) => void
 }) {
@@ -64,6 +76,8 @@ export function QuickAddSheet({
         color: p.color,
         season: p.season,
         styles: p.styles,
+        kind: p.kind,
+        pattern: p.pattern,
       })),
     )
   }
@@ -85,6 +99,8 @@ export function QuickAddSheet({
         styles: r.styles,
         season: r.season,
         createdAt: now + i,
+        kind: r.kind && kindInfo(r.kind).category === r.category ? r.kind : guessKind(r.name, r.category!),
+        ...(r.pattern !== 'solid' ? { pattern: r.pattern } : {}),
       })),
     )
   }
@@ -173,7 +189,14 @@ export function QuickAddSheet({
                   style={{ backgroundImage: garmentTint(r.color ?? 'gray') }}
                   aria-hidden="true"
                 >
-                  <Garment category={r.category ?? 'top'} color={r.color ?? 'gray'} name={r.name} className={cx('size-9', !r.category && 'opacity-30')} />
+                  <Garment
+                    category={r.category ?? 'top'}
+                    color={r.color ?? 'gray'}
+                    name={r.name}
+                    kind={r.kind && r.category && kindInfo(r.kind).category === r.category ? r.kind : undefined}
+                    pattern={r.pattern}
+                    className={cx('size-9', !r.category && 'opacity-30')}
+                  />
                 </span>
                 <label htmlFor={`qn-${r.key}`} className="sr-only">
                   Tên món {idx + 1}
@@ -199,7 +222,10 @@ export function QuickAddSheet({
                   label="Loại"
                   value={r.category ?? ''}
                   invalid={!r.category}
-                  onChange={(v) => update(r.key, { category: isCategory(v) ? v : null })}
+                  onChange={(v) => {
+                    const category = isCategory(v) ? v : null
+                    update(r.key, { category, kind: category ? guessKind(r.name, category) : null })
+                  }}
                   options={CATEGORIES.map((c) => [c, CATEGORY_LABEL[c]])}
                   placeholder="Chọn loại"
                 />
@@ -221,10 +247,21 @@ export function QuickAddSheet({
                   onChange={(v) => update(r.key, { season: isSeason(v) ? v : 'all' })}
                   options={SEASONS.map((s) => [s, SEASON_LABEL[s]])}
                 />
-                <p className="flex items-center text-xs leading-snug text-ink/50 dark:text-zinc-400">
-                  {r.styles.map((s) => STYLE_LABEL[s]).join(', ')}
-                </p>
+                {r.category ? (
+                  <Select
+                    label="Kiểu dáng"
+                    value={r.kind && kindInfo(r.kind).category === r.category ? r.kind : guessKind(r.name, r.category)}
+                    onChange={(v) => update(r.key, { kind: isKindId(v) ? v : null })}
+                    options={kindsFor(r.category, gender).map((k) => [k.id, k.label])}
+                  />
+                ) : (
+                  <p className="flex items-center text-xs text-ink/45 dark:text-zinc-500">Chọn loại để chọn kiểu</p>
+                )}
               </div>
+              <p className="mt-1.5 px-1 text-xs leading-snug text-ink/50 dark:text-zinc-400">
+                {r.styles.map((s) => STYLE_LABEL[s]).join(', ')}
+                {r.pattern !== 'solid' && ` · Hoạ tiết: ${PATTERN_LABEL[r.pattern].toLowerCase()}`}
+              </p>
             </li>
           )
         })}

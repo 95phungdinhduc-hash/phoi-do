@@ -1,7 +1,9 @@
 import {
   CATEGORY_LABEL,
   COLORS,
+  kindInfo,
   OCCASION_LABEL,
+  PATTERN_LABEL,
   WEATHER_LABEL,
   type Occasion,
   type Weather,
@@ -21,7 +23,13 @@ export function outfitShareText(o: ShareableOutfit): string {
     o.occasion && o.weather ? ` (${OCCASION_LABEL[o.occasion]} · trời ${WEATHER_LABEL[o.weather].toLowerCase()})` : ''
   const lines = [
     `👗 Bộ phối của mình${context} — ${o.score} điểm`,
-    ...o.items.map((i) => `• ${CATEGORY_LABEL[i.category]}: ${i.name} (${COLORS[i.color].label})`),
+    ...o.items.map((i) => {
+      const extra = [COLORS[i.color].label, i.pattern && i.pattern !== 'solid' ? `hoạ tiết ${PATTERN_LABEL[i.pattern].toLowerCase()}` : null]
+        .filter(Boolean)
+        .join(', ')
+      const label = i.kind ? kindInfo(i.kind).label : CATEGORY_LABEL[i.category]
+      return `• ${label}: ${i.name} (${extra})`
+    }),
     `💡 ${o.explanation}`,
     '',
     `Phối đồ miễn phí tại: ${window.location.origin}`,

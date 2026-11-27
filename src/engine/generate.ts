@@ -9,6 +9,7 @@
  * 4. Sắp xếp kết quả theo điểm từ cao xuống thấp.
  */
 import type { Category, Weather } from './catalog'
+import { itemKind, kindAllowed, type Gender } from './kinds'
 import { explainOutfit } from './explain'
 import { evaluateOutfit, partsToItems, seasonFit, type OutfitEvaluation } from './score'
 import type { MixRequest, Outfit, OutfitParts, WardrobeItem } from './types'
@@ -31,7 +32,14 @@ export interface WardrobeCheck {
   missing: string[]
 }
 
-export function checkWardrobe(items: WardrobeItem[]): WardrobeCheck {
+/** Bỏ các món chỉ dành cho giới tính kia (ví dụ phối cho Nam thì bỏ váy, giày cao gót). */
+export function filterByGender(items: WardrobeItem[], gender?: Gender | null): WardrobeItem[] {
+  if (!gender || gender === 'all') return items
+  return items.filter((i) => kindAllowed(itemKind(i), gender))
+}
+
+export function checkWardrobe(allItems: WardrobeItem[], gender?: Gender | null): WardrobeCheck {
+  const items = filterByGender(allItems, gender)
   const has = (c: Category) => items.some((i) => i.category === c)
   const missing: string[] = []
   if (!((has('top') && has('bottom')) || has('dress'))) {
@@ -72,8 +80,9 @@ interface Candidate {
 
 const MAX_BASES = 600
 
-export function generateOutfits(items: WardrobeItem[], request: MixRequest): Outfit[] {
-  const { occasion, weather, count = 6, seed = Date.now(), avoid = [] } = request
+export function generateOutfits(allItems: WardrobeItem[], request: MixRequest): Outfit[] {
+  const { occasion, weather, count = 6, seed = Date.now(), avoid = [], gender } = request
+  const items = filterByGender(allItems, gender)
   if (!checkWardrobe(items).ok) return []
   const rng = mulberry32(seed)
 

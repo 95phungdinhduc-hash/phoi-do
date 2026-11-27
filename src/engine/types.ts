@@ -1,5 +1,6 @@
 import type { Category, Occasion, Season, Style, Weather } from './catalog'
 import type { ColorId } from './colors'
+import type { Gender, KindId, Pattern } from './kinds'
 
 /** Một món đồ trong tủ. */
 export interface WardrobeItem {
@@ -10,6 +11,10 @@ export interface WardrobeItem {
   styles: Style[]
   season: Season
   createdAt: number
+  /** Kiểu dáng chi tiết (áo polo, quần ống rộng…). Thiếu thì đoán từ tên. */
+  kind?: KindId
+  /** Hoạ tiết. Thiếu = trơn. */
+  pattern?: Pattern
 }
 
 /** Các vị trí trong một bộ đồ. Bộ hợp lệ: (top + bottom) hoặc dress, cộng shoes. */
@@ -53,4 +58,6 @@ export interface MixRequest {
   seed?: number
   /** Chữ ký các bộ vừa hiện — "Phối lại" sẽ hạn chế lặp lại chúng. */
   avoid?: string[]
+  /** Phối cho Nam/Nữ: bỏ qua các kiểu đồ chỉ dành cho giới tính kia. "all"/không có = dùng mọi món. */
+  gender?: Gender | null
 }

@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties } from 'react'
-import { CATEGORY_LABEL, COLORS, type Category } from '../engine'
+import { COLORS, itemKind, kindInfo, PATTERN_LABEL, type Category } from '../engine'
 import type { SavedItem } from '../lib/types'
 import { Garment } from './Garment'
 import { IconHeart, IconShare, IconSparkles } from './Icons'
@@ -59,7 +59,7 @@ function OutfitFigure({ items }: { items: SavedItem[] }) {
   const bag = by('bag')
   const acc = by('accessory')
   const g = (it: SavedItem, className: string, flip?: boolean) => (
-    <Garment category={it.category} color={it.color} name={it.name} className={className} flip={flip} />
+    <Garment category={it.category} color={it.color} name={it.name} kind={it.kind} pattern={it.pattern} className={className} flip={flip} />
   )
 
   return (
@@ -149,12 +149,13 @@ export function OutfitCard({
           {items.map((i) => (
             <li key={i.id} className="flex items-center gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-ink/[0.04] dark:bg-white/6">
-                <Garment category={i.category} color={i.color} name={i.name} className="size-7" />
+                <Garment category={i.category} color={i.color} name={i.name} kind={i.kind} pattern={i.pattern} className="size-7" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] leading-tight font-medium">{i.name}</span>
                 <span className="block text-xs text-ink/50 dark:text-zinc-500">
-                  {CATEGORY_LABEL[i.category]} · {COLORS[i.color].label}
+                  {kindInfo(itemKind(i)).label} · {COLORS[i.color].label}
+                  {i.pattern && i.pattern !== 'solid' && ` · ${PATTERN_LABEL[i.pattern].toLowerCase()}`}
                 </span>
               </span>
             </li>

@@ -24,6 +24,26 @@ chỉ nằm trên máy người dùng.
   trên nền ánh màu của chính bộ đó, kèm vòng điểm số.
 - Chế độ sáng/tối tự theo máy, hiệu ứng nhẹ nhàng (tự tắt nếu máy bật "giảm chuyển động").
 
+## Kiểu dáng, hoạ tiết & giới tính
+
+- **84 kiểu dáng** chia theo 7 loại, mỗi kiểu có hình minh hoạ riêng:
+  - Áo: thun, polo, sơ mi dài/ngắn tay, blouse, croptop, hai dây, trễ vai, ba lỗ, cổ lọ, len, nỉ, áo thể thao.
+  - Áo khoác: blazer, măng tô, trench coat, áo khoác ngắn/jean, da, bomber, hoodie, áo gió, cardigan, áo phao, gile.
+  - Quần/chân váy: jean, tây, kaki, ống rộng, jogger, short, túi hộp, legging, culottes; chân váy chữ A, xếp ly,
+    bút chì, ngắn, dài.
+  - Váy/đầm: xoè, hai dây, ôm, maxi, sơ mi, babydoll, áo dài, jumpsuit, yếm.
+  - Giày: sneaker, sneaker cổ cao, chạy bộ, giày lười, giày tây, cao gót, búp bê, sandal, dép lê, mule, bốt cổ ngắn,
+    bốt cao cổ.
+  - Túi: tote, đeo chéo, balo, clutch, túi xách tay, kẹp nách, bao tử, cặp công sở.
+  - Phụ kiện: kính mát, kính gọng, mũ lưỡi trai, bucket, rộng vành, mũ len, đồng hồ, thắt lưng, khăn, dây chuyền,
+    bông tai, vòng tay, cà vạt, kẹp tóc/nơ, tất.
+- **8 hoạ tiết**: trơn, kẻ sọc, caro, chấm bi, hoa, da báo, rằn ri, in hình/chữ. Luật: 1 món có hoạ tiết làm điểm
+  nhấn được cộng điểm; từ 2 món có hoạ tiết trở lên bị trừ điểm (rối mắt).
+- **Giới tính** (nút ở góc trên, hỏi ở lần mở đầu tiên): Nữ / Nam / Tất cả. Khi chọn Nam, app bỏ qua váy, chân váy,
+  cao gót… khi phối (và ngược lại với cà vạt khi chọn Nữ); tủ đồ mẫu, danh sách kiểu dáng cũng đổi theo.
+- Tên món được đoán tự động ra cả kiểu dáng và hoạ tiết (ví dụ "áo sơ mi kẻ sọc xanh" → sơ mi dài tay, kẻ sọc, xanh
+  dương). Danh mục nằm ở `src/engine/kinds.ts`, hình vẽ ở `src/components/garmentShapes.ts`.
+
 ## Tính năng
 
 | Tab | Làm được gì |
@@ -63,6 +83,8 @@ src/
     catalog.ts       loại đồ, phong cách, mùa, dịp, thời tiết + nhãn tiếng Việt
     colors.ts        bảng màu + luật phối màu + chấm điểm màu
     parse.ts         đoán Loại/Màu/Phong cách/Mùa từ tên tiếng Việt (cả khi gõ không dấu)
+    kinds.ts         84 kiểu dáng, 8 hoạ tiết, giới tính + đoán kiểu/hoạ tiết
+    text.ts          bỏ dấu, tách từ, so khớp từ khoá tiếng Việt
     score.ts         chấm điểm một bộ (màu + dịp + thời tiết)
     explain.ts       viết câu giải thích ngắn
     generate.ts      sinh các bộ đồ, chọn bộ đa dạng
@@ -185,6 +207,7 @@ export async function POST(request: Request): Promise<Response> {
 
 - `src/engine/colors.test.ts` — luật phối màu (trung tính, tương đồng/tương phản, chỏi màu, cặp kinh điển, giới hạn điểm).
 - `src/engine/parse.test.ts` — đoán Loại/Màu từ tiếng Việt (có dấu, không dấu, "quần jean xanh" → xanh jean, "chân váy" → Quần…).
+- `src/engine/kinds.test.ts` — đoán kiểu dáng & hoạ tiết, luật hoạ tiết, lọc theo giới tính, tủ đồ mẫu Nam/Nữ.
 - `src/engine/generate.test.ts` — bộ đồ hợp lệ, sắp xếp theo điểm, không trùng, "Phối lại" ra bộ khác, thời tiết/dịp được tôn trọng.
 - `src/lib/backup.test.ts` — xuất/nhập file JSON, bỏ qua dữ liệu hỏng.
 

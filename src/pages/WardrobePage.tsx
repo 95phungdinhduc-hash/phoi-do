@@ -10,9 +10,13 @@ import {
   CATEGORY_LABEL,
   COLORS,
   SEASON_LABEL,
-  STYLE_LABEL,
+  GENDER_LABEL,
+  itemKind,
+  kindAllowed,
+  kindInfo,
   type Category,
   type ColorId,
+  type Gender,
   type Season,
   type WardrobeItem,
 } from '../engine'
@@ -31,6 +35,7 @@ type Dialog =
 
 export function WardrobePage({
   items,
+  gender,
   onSaveItem,
   onDeleteItem,
   onAddMany,
@@ -40,6 +45,7 @@ export function WardrobePage({
   onImport,
 }: {
   items: WardrobeItem[]
+  gender: Gender
   onSaveItem: (item: WardrobeItem) => void
   onDeleteItem: (id: string) => void
   onAddMany: (items: WardrobeItem[]) => void
@@ -103,6 +109,7 @@ export function WardrobePage({
       {dialog?.kind === 'item' && (
         <ItemFormSheet
           item={dialog.item}
+          gender={gender}
           onClose={() => setDialog(null)}
           onSave={(item) => {
             onSaveItem(item)
@@ -117,6 +124,7 @@ export function WardrobePage({
       )}
       {dialog?.kind === 'quick' && (
         <QuickAddSheet
+          gender={gender}
           onClose={() => setDialog(null)}
           onSaveMany={(list) => {
             onAddMany(list)
@@ -146,8 +154,8 @@ export function WardrobePage({
             />
             <MenuButton
               icon={<IconBox className="size-5" />}
-              title="Thêm tủ đồ mẫu"
-              desc="Thêm ~17 món mẫu (bỏ qua món mẫu đã có)."
+              title={`Thêm tủ đồ mẫu ${gender === 'all' ? '(nam & nữ)' : `(${GENDER_LABEL[gender]})`}`}
+              desc="Thêm các món mẫu theo giới tính đang chọn (bỏ qua món đã có)."
               onClick={() => {
                 onLoadSample()
                 setDialog(null)
@@ -299,7 +307,7 @@ export function WardrobePage({
             <ul className="grid grid-cols-2 gap-3">
               {list.map((item, idx) => (
                 <li key={item.id} className="animate-rise" style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }}>
-                  <ItemTile item={item} onClick={() => setDialog({ kind: 'item', item })} />
+                  <ItemTile item={item} gender={gender} onClick={() => setDialog({ kind: 'item', item })} />
                 </li>
               ))}
             </ul>
@@ -314,20 +322,24 @@ export function WardrobePage({
 
 const SEASON_EMOJI: Record<Season, string | null> = { hot: '☀️', cool: '🍃', cold: '❄️', all: null }
 
-function ItemTile({ item, onClick }: { item: WardrobeItem; onClick: () => void }) {
+function ItemTile({ item, gender, onClick }: { item: WardrobeItem; gender: Gender; onClick: () => void }) {
   const season = SEASON_EMOJI[item.season]
+  const kind = itemKind(item)
+  const skipped = !kindAllowed(kind, gender)
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={`Sửa ${item.name}`}
-      className="surface group flex h-full w-full flex-col rounded-[24px] p-2 text-left transition duration-200 active:scale-[.97]"
+      className={cx('surface group flex h-full w-full flex-col rounded-[24px] p-2 text-left transition duration-200 active:scale-[.97]', skipped && 'opacity-60')}
     >
       <span className="relative flex h-[118px] w-full items-center justify-center rounded-[18px] bg-ink/[0.025] dark:bg-white/[0.03]" style={{ backgroundImage: garmentTint(item.color) }}>
         <Garment
           category={item.category}
           color={item.color}
           name={item.name}
+          kind={kind}
+          pattern={item.pattern}
           className="size-[88px] drop-shadow-[0_6px_8px_rgb(28_21_37/0.18)] transition duration-300 group-hover:-translate-y-0.5 group-hover:scale-105"
         />
         {season && (
@@ -340,9 +352,14 @@ function ItemTile({ item, onClick }: { item: WardrobeItem; onClick: () => void }
       <span className="mt-1 mb-1 flex items-center gap-1.5 px-1.5 text-xs text-ink/55 dark:text-zinc-400">
         <Swatch color={item.color} className="size-3" />
         <span className="truncate">
-          {COLORS[item.color].label} · {STYLE_LABEL[item.styles[0] ?? 'basic']}
+          {COLORS[item.color].label} · {kindInfo(kind).label}
         </span>
       </span>
+      {skipped && (
+        <span className="mx-1.5 mb-1 rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-medium text-ink/55 dark:bg-white/8 dark:text-zinc-400">
+          Bỏ qua khi phối cho {GENDER_LABEL[gender]}
+        </span>
+      )}
     </button>
   )
 }

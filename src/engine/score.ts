@@ -43,6 +43,18 @@ export function partsToItems(parts: OutfitParts): WardrobeItem[] {
 
 const isExtra = (key: keyof OutfitParts) => key === 'bag' || key === 'accessory'
 
+/**
+ * Luật hoạ tiết: một món có hoạ tiết làm điểm nhấn là đẹp; từ hai món trở lên dễ rối mắt.
+ * Trả về số điểm cộng/trừ vào điểm màu.
+ */
+export function patternAdjustment(items: WardrobeItem[]): number {
+  const patterned = items.filter((i) => i.pattern && i.pattern !== 'solid')
+  if (patterned.length === 0) return 0
+  if (patterned.length === 1) return 4
+  if (patterned.length === 2) return -10
+  return -22
+}
+
 export interface OutfitEvaluation {
   score: ScoreBreakdown
   colors: ColorAnalysis
@@ -83,12 +95,13 @@ export function evaluateOutfit(parts: OutfitParts, occasion: Occasion, weather: 
   if (weather === 'cool' && parts.outerwear) weatherScore += 5
   weatherScore = Math.max(0, Math.min(100, weatherScore))
 
-  const total = 0.45 * colors.score + 0.35 * style + 0.2 * weatherScore
+  const colorScore = Math.max(0, Math.min(100, colors.score + patternAdjustment(partsToItems(parts))))
+  const total = 0.45 * colorScore + 0.35 * style + 0.2 * weatherScore
   return {
     colors,
     score: {
       total: Math.round(total),
-      color: Math.round(colors.score),
+      color: Math.round(colorScore),
       style: Math.round(style),
       weather: Math.round(weatherScore),
     },

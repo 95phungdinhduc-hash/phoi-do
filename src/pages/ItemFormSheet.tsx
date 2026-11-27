@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Garment, garmentTint } from '../components/Garment'
+import { Garment, garmentTint, PatternSwatch } from '../components/Garment'
 import { Sheet } from '../components/Sheet'
 import { btn, Chip, ColorPicker, cx, field, SectionTitle } from '../components/ui'
 import {
@@ -7,13 +7,23 @@ import {
   CATEGORY_EMOJI,
   CATEGORY_LABEL,
   COLORS,
+  guessKind,
+  itemKind,
+  kindAllowed,
+  kindInfo,
+  kindsFor,
   parseItem,
+  PATTERN_LABEL,
+  PATTERNS,
   SEASON_LABEL,
   SEASONS,
   STYLE_LABEL,
   STYLES,
   type Category,
   type ColorId,
+  type Gender,
+  type KindId,
+  type Pattern,
   type Season,
   type Style,
   type WardrobeItem,
@@ -23,12 +33,14 @@ import { newId } from '../lib/storage'
 /** Form thêm/sửa một món. Khi thêm mới, gõ tên là app tự đoán Loại, Màu, Phong cách, Mùa. */
 export function ItemFormSheet({
   item,
+  gender,
   onClose,
   onSave,
   onDelete,
 }: {
   /** null = thêm món mới. */
   item: WardrobeItem | null
+  gender: Gender
   onClose: () => void
   onSave: (item: WardrobeItem) => void
   onDelete: (id: string) => void
@@ -39,7 +51,10 @@ export function ItemFormSheet({
   const [color, setColor] = useState<ColorId | null>(item?.color ?? null)
   const [styles, setStyles] = useState<Style[]>(item?.styles ?? ['basic'])
   const [season, setSeason] = useState<Season>(item?.season ?? 'all')
-  const [touched, setTouched] = useState({ category: false, color: false, styles: false, season: false })
+  const [kind, setKind] = useState<KindId | null>(item ? itemKind(item) : null)
+  const [pattern, setPattern] = useState<Pattern>(item?.pattern ?? 'solid')
+  const [showAllKinds, setShowAllKinds] = useState(false)
+  const [touched, setTouched] = useState({ category: false, color: false, styles: false, season: false, kind: false, pattern: false })
   const [guessed, setGuessed] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
@@ -51,8 +66,27 @@ export function ItemFormSheet({
     if (!touched.color) setColor(p.color)
     if (!touched.styles) setStyles(p.styles)
     if (!touched.season) setSeason(p.season)
+    if (!touched.kind) setKind(p.kind ?? (category ? guessKind(value, category) : null))
+    if (!touched.pattern) setPattern(p.pattern)
     setGuessed(Boolean(p.category || p.color))
   }
+
+  function chooseCategory(c: Category) {
+    setCategory(c)
+    setTouched((t) => ({ ...t, category: true }))
+    if (!kind || kindInfo(kind).category !== c) setKind(guessKind(name, c))
+  }
+
+  function chooseKind(k: KindId) {
+    setKind(k)
+    setTouched((t) => ({ ...t, kind: true }))
+    const info = kindInfo(k)
+    if (!touched.styles) setStyles([...info.styles])
+    if (!touched.season && 'season' in info && info.season) setSeason(info.season)
+  }
+
+  const kindList = category ? kindsFor(category, gender, showAllKinds) : []
+  const hiddenKinds = category && gender !== 'all' ? kindsFor(category).length - kindsFor(category, gender, false).length : 0
 
   const missing = [
     !name.trim() && 'tên',
@@ -70,6 +104,8 @@ export function ItemFormSheet({
       styles: styles.length ? styles : ['basic'],
       season,
       createdAt: item?.createdAt ?? Date.now(),
+      kind: kind && kindInfo(kind).category === category ? kind : guessKind(name, category),
+      ...(pattern !== 'solid' ? { pattern } : {}),
     })
   }
 
@@ -111,13 +147,17 @@ export function ItemFormSheet({
             category={category ?? 'top'}
             color={color ?? 'gray'}
             name={name}
+            kind={kind && category && kindInfo(kind).category === category ? kind : undefined}
+            pattern={pattern}
             className={cx('size-[84px] shrink-0 drop-shadow-md transition', !category && 'opacity-30')}
           />
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-wide text-ink/45 uppercase dark:text-zinc-400">Xem trước</p>
             <p className="truncate text-[17px] font-semibold">{name.trim() || 'Tên món đồ'}</p>
             <p className="text-sm text-ink/55 dark:text-zinc-400">
-              {category ? CATEGORY_LABEL[category] : 'Chưa chọn loại'} · {color ? COLORS[color].label : 'chưa chọn màu'}
+              {kind && category && kindInfo(kind).category === category ? kindInfo(kind).label : category ? CATEGORY_LABEL[category] : 'Chưa chọn loại'} ·{' '}
+              {color ? COLORS[color].label : 'chưa chọn màu'}
+              {pattern !== 'solid' && ` · ${PATTERN_LABEL[pattern].toLowerCase()}`}
             </p>
           </div>
         </div>
@@ -151,10 +191,7 @@ export function ItemFormSheet({
               <Chip
                 key={c}
                 selected={category === c}
-                onClick={() => {
-                  setCategory(c)
-                  setTouched((t) => ({ ...t, category: true }))
-                }}
+                onClick={() => chooseCategory(c)}
               >
                 <span aria-hidden="true">{CATEGORY_EMOJI[c]}</span>
                 {CATEGORY_LABEL[c]}
@@ -162,6 +199,47 @@ export function ItemFormSheet({
             ))}
           </div>
         </div>
+
+        {category && (
+          <div>
+            <SectionTitle hint={`${kindsFor(category).length} kiểu — chọn kiểu gần giống món của bạn nhất.`}>Kiểu dáng</SectionTitle>
+            <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Kiểu dáng">
+              {kindList.map((k) => {
+                const selected = kind === k.id
+                return (
+                  <button
+                    key={k.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => chooseKind(k.id)}
+                    className={cx(
+                      'flex flex-col items-center gap-1 rounded-2xl px-1 py-2 transition active:scale-95',
+                      selected
+                        ? 'bg-fuchsia-500/10 ring-2 ring-fuchsia-500 dark:bg-fuchsia-400/12 dark:ring-fuchsia-400'
+                        : 'bg-ink/[0.03] hover:bg-ink/[0.06] dark:bg-white/4 dark:hover:bg-white/8',
+                      !kindAllowed(k.id, gender) && !selected && 'opacity-60',
+                    )}
+                  >
+                    <Garment category={category} kind={k.id} color={color ?? 'gray'} pattern={pattern} name="" className="size-12" />
+                    <span className={cx('text-center text-[11px] leading-tight', selected ? 'font-semibold' : 'text-ink/70 dark:text-zinc-300')}>
+                      {k.label}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            {hiddenKinds > 0 && (
+              <button
+                type="button"
+                className={cx(btn.base, btn.ghost, 'mt-1.5 min-h-10 w-full text-sm')}
+                onClick={() => setShowAllKinds((v) => !v)}
+              >
+                {showAllKinds ? 'Ẩn bớt kiểu' : `Hiện thêm ${hiddenKinds} kiểu (thường dành cho ${gender === 'male' ? 'nữ' : 'nam'})`}
+              </button>
+            )}
+          </div>
+        )}
 
         <div>
           <SectionTitle>Màu chính</SectionTitle>
@@ -172,6 +250,26 @@ export function ItemFormSheet({
               setTouched((t) => ({ ...t, color: true }))
             }}
           />
+        </div>
+
+        <div>
+          <SectionTitle hint="Mỗi bộ chỉ nên có một món có hoạ tiết.">Hoạ tiết</SectionTitle>
+          <div className="flex flex-wrap gap-2">
+            {PATTERNS.map((pt) => (
+              <Chip
+                key={pt}
+                selected={pattern === pt}
+                className="pl-1.5!"
+                onClick={() => {
+                  setPattern(pt)
+                  setTouched((t) => ({ ...t, pattern: true }))
+                }}
+              >
+                <PatternSwatch pattern={pt} color={color ?? 'gray'} className="size-8" />
+                {PATTERN_LABEL[pt]}
+              </Chip>
+            ))}
+          </div>
         </div>
 
         <div>

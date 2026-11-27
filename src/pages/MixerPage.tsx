@@ -5,12 +5,15 @@ import { OutfitCard } from '../components/OutfitCard'
 import { btn, card, Credit, cx, PageTitle, SectionTitle } from '../components/ui'
 import {
   checkWardrobe,
+  GENDER_EMOJI,
+  GENDER_LABEL,
   OCCASION_EMOJI,
   OCCASION_LABEL,
   OCCASIONS,
   WEATHER_EMOJI,
   WEATHER_LABEL,
   WEATHERS,
+  type Gender,
   type Outfit,
   type WardrobeItem,
 } from '../engine'
@@ -27,6 +30,8 @@ function greeting(): string {
 export function MixerPage({
   items,
   prefs,
+  gender,
+  onChangeGender,
   onPrefsChange,
   results,
   busy,
@@ -39,6 +44,8 @@ export function MixerPage({
 }: {
   items: WardrobeItem[]
   prefs: Prefs
+  gender: Gender
+  onChangeGender: () => void
   onPrefsChange: (p: Prefs) => void
   results: Outfit[] | null
   busy: boolean
@@ -49,7 +56,7 @@ export function MixerPage({
   onGoWardrobe: () => void
   onLoadSample: () => void
 }) {
-  const check = checkWardrobe(items)
+  const check = checkWardrobe(items, gender)
   const resultsRef = useRef<HTMLDivElement>(null)
   const scrollOnNext = useRef(false)
 
@@ -77,6 +84,18 @@ export function MixerPage({
       >
         Chọn dịp và thời tiết — mình phối giúp bạn chỉ trong một chạm.
       </PageTitle>
+
+      <button
+        type="button"
+        onClick={onChangeGender}
+        className="animate-rise -mt-2 mb-4 ml-1 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink/10 bg-white/70 px-3.5 text-sm font-medium text-ink/75 shadow-sm transition active:scale-95 dark:border-white/10 dark:bg-white/6 dark:text-zinc-300"
+      >
+        Phối cho
+        <strong className="text-ink dark:text-white">
+          {GENDER_EMOJI[gender]} {gender === 'all' ? 'cả nam & nữ' : GENDER_LABEL[gender]}
+        </strong>
+        <span className="text-fuchsia-600 dark:text-fuchsia-300">· Đổi</span>
+      </button>
 
       <section className={cx(card, 'animate-rise p-4')} style={{ animationDelay: '60ms' }}>
         <SectionTitle>Bạn sắp đi đâu?</SectionTitle>
@@ -157,7 +176,10 @@ export function MixerPage({
           </div>
           <div className="px-5 pb-6">
             <h2 className="font-display text-2xl font-bold">{items.length === 0 ? 'Tủ đồ còn trống' : 'Chưa đủ đồ để phối'}</h2>
-            <p className="mx-auto mt-1.5 max-w-xs text-[15px] text-ink/65 dark:text-zinc-400">Cần thêm ít nhất: {check.missing.join(' và ')}.</p>
+            <p className="mx-auto mt-1.5 max-w-xs text-[15px] text-ink/65 dark:text-zinc-400">
+              Cần thêm ít nhất: {check.missing.join(' và ')}
+              {gender !== 'all' && items.length > 0 && ` (đang phối cho ${GENDER_LABEL[gender]} — món chỉ dành cho ${gender === 'male' ? 'nữ' : 'nam'} được bỏ qua)`}.
+            </p>
             <div className="mt-5 space-y-2">
               {items.length === 0 && (
                 <button type="button" className={cx(btn.base, btn.primary, 'shine w-full')} onClick={onLoadSample}>

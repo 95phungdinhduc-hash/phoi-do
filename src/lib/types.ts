@@ -1,4 +1,4 @@
-import type { Category, ColorId, Occasion, Weather } from '../engine'
+import type { Category, ColorId, Gender, KindId, Occasion, Pattern, Weather } from '../engine'
 
 /** Bản chụp gọn của một món khi lưu vào Yêu thích (vẫn hiển thị được dù món đã bị xoá khỏi tủ). */
 export interface SavedItem {
@@ -6,6 +6,8 @@ export interface SavedItem {
   name: string
   category: Category
   color: ColorId
+  kind?: KindId
+  pattern?: Pattern
 }
 
 export interface FavoriteOutfit {
@@ -22,4 +24,6 @@ export interface FavoriteOutfit {
 export interface Prefs {
   occasion: Occasion
   weather: Weather
+  /** Phối đồ cho Nữ / Nam / Tất cả. null = chưa chọn (sẽ hỏi ở màn chào). */
+  gender: Gender | null
 }

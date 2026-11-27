@@ -4,7 +4,8 @@
  */
 import type { Weather } from './catalog'
 import { COLORS, type ColorAnalysis, type ColorId } from './colors'
-import type { OutfitParts } from './types'
+import { PATTERN_LABEL } from './kinds'
+import type { OutfitParts, WardrobeItem } from './types'
 
 const name = (id: ColorId) => COLORS[id].label
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -70,10 +71,26 @@ function shoeClause(parts: OutfitParts, a: ColorAnalysis): string | null {
   return `giày ${name(sc)} trung tính dễ hoà hợp`
 }
 
+function patternClause(parts: OutfitParts): string | null {
+  const items: WardrobeItem[] = Object.values(parts).filter((p): p is WardrobeItem => !!p)
+  const patterned = items.filter((p) => p.pattern && p.pattern !== 'solid')
+  if (patterned.length === 0) return null
+  if (patterned.length === 1) {
+    const p = patterned[0]
+    const label = PATTERN_LABEL[p.pattern ?? 'solid'].toLowerCase()
+    // Tên đã có sẵn chữ hoạ tiết ("áo caro…") thì không nhắc lại.
+    const named = p.name.toLowerCase().includes(label.split(' ')[0])
+    return named ? `chỉ ${lower(p.name)} có hoạ tiết nên tổng thể gọn mắt` : `chỉ ${lower(p.name)} có hoạ tiết ${label} nên tổng thể gọn mắt`
+  }
+  return `hơi nhiều hoạ tiết (${patterned.map((p) => lower(p.name)).join(', ')}) — nên giữ một món có hoạ tiết thôi`
+}
+
 export function explainOutfit(parts: OutfitParts, analysis: ColorAnalysis, weather: Weather): string {
   const clauses = [colorClause(parts, analysis)]
+  const pattern = patternClause(parts)
+  if (pattern) clauses.push(pattern)
   const shoe = shoeClause(parts, analysis)
-  if (shoe) clauses.push(shoe)
+  if (shoe && clauses.length < 2) clauses.push(shoe)
   if (parts.outerwear && weather === 'cold') clauses.push(`thêm ${lower(parts.outerwear.name)} cho ấm`)
   return clauses.join(', ') + '.'
 }

@@ -6,7 +6,11 @@
 import {
   isCategory,
   isColorId,
+  isGender,
+  isKindId,
   isOccasion,
+  isPattern,
+  kindInfo,
   isSeason,
   isStyle,
   isWeather,
@@ -56,6 +60,8 @@ export function sanitizeItem(x: unknown): WardrobeItem | null {
     styles: styles.length ? Array.from(new Set(styles)) : ['basic'],
     season: isSeason(x.season) ? x.season : 'all',
     createdAt: typeof x.createdAt === 'number' && Number.isFinite(x.createdAt) ? x.createdAt : Date.now(),
+    ...(isKindId(x.kind) && kindInfo(x.kind).category === x.category ? { kind: x.kind } : {}),
+    ...(isPattern(x.pattern) && x.pattern !== 'solid' ? { pattern: x.pattern } : {}),
   }
 }
 
@@ -64,7 +70,14 @@ function sanitizeSavedItem(x: unknown): SavedItem | null {
   const id = str(x.id, 80)
   const name = str(x.name)
   if (!id || !name || !isCategory(x.category) || !isColorId(x.color)) return null
-  return { id, name, category: x.category, color: x.color }
+  return {
+    id,
+    name,
+    category: x.category,
+    color: x.color,
+    ...(isKindId(x.kind) && kindInfo(x.kind).category === x.category ? { kind: x.kind } : {}),
+    ...(isPattern(x.pattern) && x.pattern !== 'solid' ? { pattern: x.pattern } : {}),
+  }
 }
 
 export function sanitizeFavorite(x: unknown): FavoriteOutfit | null {
@@ -99,6 +112,7 @@ export function loadPrefs(): Prefs {
   return {
     occasion: isObj(raw) && isOccasion(raw.occasion) ? raw.occasion : 'casual',
     weather: isObj(raw) && isWeather(raw.weather) ? raw.weather : 'hot',
+    gender: isObj(raw) && isGender(raw.gender) ? raw.gender : null,
   }
 }
 export const savePrefs = (prefs: Prefs) => write(KEYS.prefs, prefs)
