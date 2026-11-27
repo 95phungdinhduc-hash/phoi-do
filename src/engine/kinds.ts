@@ -13,7 +13,8 @@ import { makeContains, tokenize } from './text'
 export const GENDERS = ['female', 'male', 'all'] as const
 export type Gender = (typeof GENDERS)[number]
 export const GENDER_LABEL: Record<Gender, string> = { female: 'Nữ', male: 'Nam', all: 'Tất cả' }
-export const GENDER_EMOJI: Record<Gender, string> = { female: '👩', male: '👨', all: '🌈' }
+/** Biểu tượng cạnh nhãn giới tính ("Tất cả" không dùng biểu tượng). */
+export const GENDER_EMOJI: Record<Gender, string> = { female: '👩', male: '👨', all: '' }
 export const isGender = (v: unknown): v is Gender => GENDERS.includes(v as Gender)
 
 /** Giới tính hay mặc một kiểu đồ: f = nữ, m = nam, u = ai cũng mặc. */

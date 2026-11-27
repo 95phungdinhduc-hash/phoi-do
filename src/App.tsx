@@ -168,7 +168,7 @@ export default function App() {
     const wasWelcome = genderSheet === 'welcome'
     setGenderSheet(null)
     changePrefs({ ...prefs, gender: g })
-    notify(wasWelcome ? `Đã chọn phối đồ cho: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]} ${GENDER_EMOJI[g]}` : `Phối đồ cho: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]}`)
+    notify(`${wasWelcome ? 'Đã chọn phối đồ cho' : 'Phối đồ cho'}: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]} ${GENDER_EMOJI[g]}`.trim())
   }
 
   // ----- Yêu thích & chia sẻ
@@ -252,7 +252,7 @@ export default function App() {
               aria-label={`Phối đồ cho: ${gender === 'all' ? 'cả nam và nữ' : GENDER_LABEL[gender]}. Bấm để đổi`}
               className="flex min-h-9 items-center gap-1 rounded-full border border-ink/10 bg-white/70 px-3 text-[13px] font-semibold text-ink/75 shadow-sm transition active:scale-95 dark:border-white/10 dark:bg-white/8 dark:text-zinc-200"
             >
-              <span aria-hidden="true">{GENDER_EMOJI[gender]}</span>
+              {GENDER_EMOJI[gender] && <span aria-hidden="true">{GENDER_EMOJI[gender]}</span>}
               {gender === 'all' ? 'Tất cả' : GENDER_LABEL[gender]}
             </button>
           )}

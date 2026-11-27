@@ -68,7 +68,7 @@ export function GenderSheet({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-[17px] font-bold">
-                  <span aria-hidden="true">{GENDER_EMOJI[g]}</span>
+                  {GENDER_EMOJI[g] && <span aria-hidden="true">{GENDER_EMOJI[g]}</span>}
                   {g === 'all' ? 'Cả nam & nữ' : GENDER_LABEL[g]}
                 </span>
                 <span className="mt-0.5 block text-sm leading-snug text-ink/60 dark:text-zinc-400">{DESC[g]}</span>

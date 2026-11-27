@@ -92,7 +92,8 @@ export function MixerPage({
       >
         Phối cho
         <strong className="text-ink dark:text-white">
-          {GENDER_EMOJI[gender]} {gender === 'all' ? 'cả nam & nữ' : GENDER_LABEL[gender]}
+          {GENDER_EMOJI[gender] && `${GENDER_EMOJI[gender]} `}
+          {gender === 'all' ? 'cả nam & nữ' : GENDER_LABEL[gender]}
         </strong>
         <span className="text-fuchsia-600 dark:text-fuchsia-300">· Đổi</span>
       </button>
