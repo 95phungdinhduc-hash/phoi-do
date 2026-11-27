@@ -1,5 +1,7 @@
 # Phối Đồ 👗 — gợi ý phối đồ từ tủ đồ của bạn
 
+**🔗 Dùng ngay: <https://phoi-do.vercel.app>**
+
 Web app tiếng Việt, ưu tiên điện thoại: nhập các món đồ bạn có, chọn **dịp** và **thời tiết**, app gợi ý
 nhiều bộ phối kèm **điểm** và **một câu giải thích** vì sao hợp. Miễn phí, không cần đăng nhập, dữ liệu
 chỉ nằm trên máy người dùng.
@@ -65,16 +67,16 @@ vercel.json        ← header bảo mật + cache cho Vercel
 
 Web là site tĩnh nên Vercel phục vụ trực tiếp — **máy tính của bạn không cần bật**.
 
-1. **Đưa code lên GitHub** (một lần): tạo repo `phoi-do` trên GitHub rồi đẩy code lên:
+1. **Đưa code lên GitHub** (một lần, đã làm xong — repo: <https://github.com/95phungdinhduc-hash/phoi-do>):
    ```bash
    git remote add origin https://github.com/<tên-github-của-bạn>/phoi-do.git
    git push -u origin main
    ```
    (Hoặc dùng GitHub CLI: `gh repo create phoi-do --private --source=. --push`.)
-2. **Kết nối Vercel** (một lần): vào <https://vercel.com/new> → *Continue with GitHub* → chọn repo `phoi-do`
+2. **Kết nối Vercel** (một lần, đã làm xong): vào <https://vercel.com/new> → *Continue with GitHub* → chọn repo `phoi-do`
    → **Import**. Vercel tự nhận ra Vite (Build: `npm run build`, Output: `dist`) → bấm **Deploy**.
-3. Sau ~1 phút bạn có link dạng `https://phoi-do-xxx.vercel.app`. Đổi tên miền con trong
-   *Project → Settings → Domains* nếu muốn.
+3. Sau ~1 phút web chạy tại <https://phoi-do.vercel.app>. Muốn đổi tên miền: *Project → Settings → Domains*
+   (nhớ sửa luôn các dòng `og:url`, `og:image`, `canonical` trong `index.html`).
 
 ## Cập nhật web sau này
 
