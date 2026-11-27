@@ -25,9 +25,11 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       const built = Object.keys(bundle)
-        .filter((f) => !f.endsWith('.map') && f !== 'sw.js')
+        // Font được lưu dần khi dùng (đỡ tải cả bộ chữ Cyrillic… không cần thiết lúc cài).
+        .filter((f) => !f.endsWith('.map') && f !== 'sw.js' && !/\.woff2?$/.test(f))
         .map((f) => '/' + f)
-      const publicFiles = listPublicFiles('public').filter((f) => !f.startsWith('/.'))
+      // og.png chỉ dùng cho ảnh xem trước khi chia sẻ link → không cần lưu sẵn trong máy người dùng.
+      const publicFiles = listPublicFiles('public').filter((f) => !f.startsWith('/.') && f !== '/og.png')
       const precache = Array.from(new Set(['/', ...built, ...publicFiles])).filter(
         (f) => f !== '/index.html',
       )

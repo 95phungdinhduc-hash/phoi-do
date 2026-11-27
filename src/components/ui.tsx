@@ -1,39 +1,33 @@
 import type { ReactNode } from 'react'
 import { COLOR_IDS, COLORS, type ColorId } from '../engine'
+import { luminance } from './Garment'
 import { IconCheck } from './Icons'
 
 /** Lớp CSS cho các kiểu nút. Mọi nút cao tối thiểu 44px để dễ bấm trên điện thoại. */
 export const btn = {
-  base: 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 text-[15px] font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600',
-  primary:
-    'bg-violet-600 text-white shadow-sm shadow-violet-600/25 hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-400 dark:shadow-none',
+  base: 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 text-[15px] font-semibold transition duration-200 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-500',
+  primary: 'bg-brand text-white shadow-lg shadow-fuchsia-600/25 hover:brightness-110 dark:shadow-fuchsia-900/40',
   secondary:
-    'border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800',
-  ghost: 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
-  dangerSoft: 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10',
+    'border border-ink/10 bg-white/90 text-ink shadow-sm shadow-ink/5 hover:bg-white dark:border-white/12 dark:bg-white/8 dark:text-zinc-100 dark:shadow-none dark:hover:bg-white/12',
+  ghost: 'text-ink/80 hover:bg-ink/5 dark:text-zinc-200 dark:hover:bg-white/8',
+  danger: 'bg-rose-600 text-white hover:bg-rose-700',
+  dangerSoft: 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10',
 }
 
 export const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ')
 
 export const field =
-  'min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500'
+  'min-h-12 w-full rounded-2xl border border-ink/12 bg-white/90 px-4 text-base text-ink placeholder:text-ink/35 shadow-inner shadow-ink/[0.02] transition focus:border-fuchsia-400 focus:outline-none focus:ring-4 focus:ring-fuchsia-500/15 dark:border-white/12 dark:bg-white/6 dark:text-zinc-100 dark:placeholder:text-zinc-500'
 
-export const card = 'rounded-3xl border border-zinc-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-900'
+export const card = 'surface rounded-[28px]'
 
 /** Màu sáng thì dùng chữ/dấu tối bên trên. */
-export function isLightHex(hex: string): boolean {
-  const n = parseInt(hex.slice(1), 16)
-  const r = (n >> 16) & 255
-  const g = (n >> 8) & 255
-  const b = n & 255
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150
-}
+export const isLightHex = (hex: string) => luminance(hex) > 0.6
 
 export function Swatch({ color, className = 'size-5' }: { color: ColorId; className?: string }) {
   return (
     <span
-      className={cx('inline-block shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/25', className)}
+      className={cx('inline-block shrink-0 rounded-full ring-1 ring-ink/15 dark:ring-white/25', className)}
       style={{ background: COLORS[color].hex }}
       aria-hidden="true"
     />
@@ -57,10 +51,10 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600',
+        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition duration-200 active:scale-[.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-500',
         selected
-          ? 'border-violet-600 bg-violet-600 text-white dark:border-violet-500 dark:bg-violet-500'
-          : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800',
+          ? 'bg-brand text-white shadow-md shadow-fuchsia-600/25'
+          : 'border border-ink/10 bg-white/80 text-ink/80 hover:bg-white dark:border-white/10 dark:bg-white/6 dark:text-zinc-200 dark:hover:bg-white/10',
         className,
       )}
     >
@@ -85,16 +79,21 @@ export function ColorPicker({ value, onChange }: { value: ColorId | null; onChan
             onClick={() => onChange(id)}
             className={cx(
               'flex min-h-11 flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 transition',
-              selected ? 'bg-violet-50 ring-2 ring-violet-600 dark:bg-violet-500/15 dark:ring-violet-400' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800',
+              selected ? 'bg-fuchsia-500/10 dark:bg-fuchsia-400/12' : 'hover:bg-ink/5 dark:hover:bg-white/6',
             )}
           >
             <span
-              className="flex size-8 items-center justify-center rounded-full ring-1 ring-black/15 dark:ring-white/25"
+              className={cx(
+                'flex size-9 items-center justify-center rounded-full shadow-sm ring-1 ring-ink/15 transition dark:ring-white/25',
+                selected && 'scale-110 ring-[3px] ring-fuchsia-500 ring-offset-2 ring-offset-paper dark:ring-fuchsia-400 dark:ring-offset-night',
+              )}
               style={{ background: c.hex }}
             >
-              {selected && <IconCheck className={cx('size-4', isLightHex(c.hex) ? 'text-zinc-900' : 'text-white')} />}
+              {selected && <IconCheck className={cx('size-4', isLightHex(c.hex) ? 'text-ink' : 'text-white')} />}
             </span>
-            <span className="text-center text-[11px] leading-tight text-zinc-700 dark:text-zinc-300">{c.label}</span>
+            <span className={cx('text-center text-[11px] leading-tight', selected ? 'font-semibold text-ink dark:text-white' : 'text-ink/65 dark:text-zinc-400')}>
+              {c.label}
+            </span>
           </button>
         )
       })}
@@ -104,9 +103,48 @@ export function ColorPicker({ value, onChange }: { value: ColorId | null; onChan
 
 export function SectionTitle({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="mb-2">
-      <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{children}</h3>
-      {hint && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>}
+    <div className="mb-2.5">
+      <h3 className="text-[13px] font-semibold tracking-wide text-ink/55 uppercase dark:text-zinc-400">{children}</h3>
+      {hint && <p className="mt-0.5 text-xs text-ink/50 dark:text-zinc-500">{hint}</p>}
     </div>
+  )
+}
+
+/** Tiêu đề lớn kiểu tạp chí ở đầu mỗi trang. */
+export function PageTitle({ eyebrow, title, children }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="animate-rise mb-5 px-1">
+      {eyebrow && <p className="mb-1 text-sm font-medium text-ink/55 dark:text-zinc-400">{eyebrow}</p>}
+      <h1 className="font-display text-[34px] leading-[1.08] font-bold tracking-tight">{title}</h1>
+      {children && <p className="mt-2 text-[15px] leading-relaxed text-ink/65 dark:text-zinc-400">{children}</p>}
+    </div>
+  )
+}
+
+/** Logo chữ "Phối Đồ". */
+export function Wordmark({ className }: { className?: string }) {
+  return <span className={cx('font-display font-bold italic tracking-tight text-brand', className)}>Phối Đồ</span>
+}
+
+/** Dòng ghi công nhà phát triển. */
+export function Credit({ className }: { className?: string }) {
+  return (
+    <p className={cx('text-center text-xs text-ink/45 dark:text-zinc-500', className)}>
+      Thiết kế & phát triển bởi{' '}
+      <span className="font-semibold text-ink/70 dark:text-zinc-300">
+        LittleDuckii <span aria-hidden="true">🐥</span>
+      </span>
+    </p>
+  )
+}
+
+/** Ba chấm màu thương hiệu (giống ba khối màu trên chiếc váy trong icon). */
+export function BrandDots({ className = 'size-2.5' }: { className?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1" aria-hidden="true">
+      <span className={cx('rounded-full bg-[#FF5C8A]', className)} />
+      <span className={cx('rounded-full bg-[#FFC145]', className)} />
+      <span className={cx('rounded-full bg-[#2EE6C5]', className)} />
+    </span>
   )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Garment, garmentTint } from '../components/Garment'
 import { IconX } from '../components/Icons'
 import { Sheet } from '../components/Sheet'
 import { btn, cx, field, Swatch } from '../components/ui'
@@ -99,7 +100,7 @@ export function QuickAddSheet({
           </button>
         }
       >
-        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mb-3 text-sm text-ink/65 dark:text-zinc-400">
           Gõ hoặc dán danh sách, <strong>mỗi dòng một món</strong>. App sẽ tự đoán Loại và Màu từ tên, bạn kiểm tra lại
           trước khi lưu. Gõ không dấu cũng được.
         </p>
@@ -151,7 +152,7 @@ export function QuickAddSheet({
         </div>
       }
     >
-      <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="mb-3 text-sm text-ink/65 dark:text-zinc-400">
         Phong cách được đoán tự động — bạn có thể sửa sau trong Tủ đồ.
       </p>
       {note && <p className="mb-3 text-sm text-amber-700 dark:text-amber-300">{note}</p>}
@@ -162,11 +163,18 @@ export function QuickAddSheet({
             <li
               key={r.key}
               className={cx(
-                'rounded-2xl border bg-white p-3 dark:bg-zinc-950/40',
-                bad ? 'border-amber-400 dark:border-amber-500/70' : 'border-zinc-200 dark:border-zinc-800',
+                'rounded-[22px] border bg-white/80 p-3 dark:bg-white/4',
+                bad ? 'border-amber-400 dark:border-amber-500/70' : 'border-ink/8 dark:border-white/8',
               )}
             >
               <div className="flex items-center gap-2">
+                <span
+                  className="flex size-11 shrink-0 items-center justify-center rounded-xl"
+                  style={{ backgroundImage: garmentTint(r.color ?? 'gray') }}
+                  aria-hidden="true"
+                >
+                  <Garment category={r.category ?? 'top'} color={r.color ?? 'gray'} name={r.name} className={cx('size-9', !r.category && 'opacity-30')} />
+                </span>
                 <label htmlFor={`qn-${r.key}`} className="sr-only">
                   Tên món {idx + 1}
                 </label>
@@ -180,7 +188,7 @@ export function QuickAddSheet({
                 <button
                   type="button"
                   aria-label={`Bỏ món ${r.name}`}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink/50 hover:bg-ink/5 dark:hover:bg-white/8"
                   onClick={() => setRows((rs) => rs?.filter((x) => x.key !== r.key) ?? null)}
                 >
                   <IconX className="size-5" />
@@ -213,7 +221,7 @@ export function QuickAddSheet({
                   onChange={(v) => update(r.key, { season: isSeason(v) ? v : 'all' })}
                   options={SEASONS.map((s) => [s, SEASON_LABEL[s]])}
                 />
-                <p className="flex items-center text-xs leading-snug text-zinc-500 dark:text-zinc-400">
+                <p className="flex items-center text-xs leading-snug text-ink/50 dark:text-zinc-400">
                   {r.styles.map((s) => STYLE_LABEL[s]).join(', ')}
                 </p>
               </div>

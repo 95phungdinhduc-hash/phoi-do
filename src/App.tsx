@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { IconBack, IconHanger, IconHeart, IconInfo, IconSparkles } from './components/Icons'
 import { useToast } from './components/Toast'
-import { cx } from './components/ui'
+import { cx, Wordmark } from './components/ui'
 import { sampleWardrobe } from './data/sample'
 import { ruleEngine, type Outfit, type WardrobeItem } from './engine'
 import { downloadBackup, type BackupData } from './lib/backup'
@@ -206,34 +206,40 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-zinc-200/70 bg-zinc-50/85 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-950/85">
-        <div className="mx-auto flex h-14 max-w-lg items-center gap-2 px-4">
+      <div className="aurora" aria-hidden="true" />
+      <header className="sticky top-0 z-30 bg-paper/70 pt-[env(safe-area-inset-top)] backdrop-blur-xl dark:bg-night/70">
+        <div className="mx-auto flex h-14 max-w-lg items-center gap-2.5 px-4">
           {route === 'gioi-thieu' ? (
-            <button
-              type="button"
-              onClick={() => (window.history.length > 1 ? window.history.back() : go('tu-do'))}
-              aria-label="Quay lại"
-              className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-zinc-200/70 dark:hover:bg-zinc-800"
-            >
-              <IconBack className="size-6" />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => (window.history.length > 1 ? window.history.back() : go('tu-do'))}
+                aria-label="Quay lại"
+                className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-ink/5 dark:hover:bg-white/8"
+              >
+                <IconBack className="size-6" />
+              </button>
+              <h1 className="min-w-0 flex-1 truncate text-[17px] font-semibold">{TITLES[route]}</h1>
+            </>
           ) : (
-            <img src="/favicon.svg" alt="" className="size-8 rounded-[9px]" width={32} height={32} />
+            <a href="#/phoi-do" className="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Phối Đồ — trang phối đồ">
+              <img src="/favicon.svg" alt="" className="size-9 rounded-[11px] shadow-md shadow-fuchsia-700/25" width={36} height={36} />
+              <Wordmark className="text-[24px] leading-none" />
+            </a>
           )}
-          <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{TITLES[route]}</h1>
           {route !== 'gioi-thieu' && (
             <a
               href="#/gioi-thieu"
               aria-label="Giới thiệu & Quyền riêng tư"
-              className="-mr-2 flex size-11 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              className="-mr-1.5 flex size-11 items-center justify-center rounded-full text-ink/55 hover:bg-ink/5 dark:text-zinc-400 dark:hover:bg-white/8"
             >
-              <IconInfo className="size-6" />
+              <IconInfo className="size-[22px]" />
             </a>
           )}
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+      <main className="mx-auto max-w-lg px-4 pt-3 pb-[calc(8rem+env(safe-area-inset-bottom))]">
         {route === 'tu-do' && (
           <WardrobePage
             items={items}
@@ -276,17 +282,26 @@ export default function App() {
         )}
       </main>
 
-      <nav
-        aria-label="Điều hướng chính"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/90"
-      >
-        <div className="mx-auto grid max-w-lg grid-cols-3">
+      <nav aria-label="Điều hướng chính" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(10px+env(safe-area-inset-bottom))]">
+        <div className="pointer-events-auto mx-auto grid h-[68px] max-w-md grid-cols-3 items-center rounded-[26px] border border-ink/8 bg-white/80 shadow-xl shadow-fuchsia-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#1a1422]/85 dark:shadow-black/40">
           <NavTab href="#/tu-do" active={route === 'tu-do'} label="Tủ đồ" badge={items.length || undefined}>
             <IconHanger className="size-6" />
           </NavTab>
-          <NavTab href="#/phoi-do" active={route === 'phoi-do'} label="Phối đồ">
-            <IconSparkles className="size-6" />
-          </NavTab>
+          <a
+            href="#/phoi-do"
+            aria-current={route === 'phoi-do' ? 'page' : undefined}
+            className="group mx-auto -mt-8 flex flex-col items-center gap-1"
+          >
+            <span
+              className={cx(
+                'bg-brand flex size-[60px] items-center justify-center rounded-full text-white shadow-lg shadow-fuchsia-600/40 ring-[5px] ring-paper transition duration-200 group-active:scale-95 dark:ring-night',
+                route === 'phoi-do' && 'shadow-fuchsia-500/60',
+              )}
+            >
+              <IconSparkles className="size-7" />
+            </span>
+            <span className={cx('text-[11px] font-semibold', route === 'phoi-do' ? 'text-brand' : 'text-ink/55 dark:text-zinc-400')}>Phối đồ</span>
+          </a>
           <NavTab href="#/yeu-thich" active={route === 'yeu-thich'} label="Yêu thích" badge={favorites.length || undefined}>
             <IconHeart className="size-6" filled={route === 'yeu-thich'} />
           </NavTab>
@@ -314,19 +329,20 @@ function NavTab({
       href={href}
       aria-current={active ? 'page' : undefined}
       className={cx(
-        'flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors',
-        active ? 'text-violet-700 dark:text-violet-300' : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200',
+        'flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
+        active ? 'text-fuchsia-700 dark:text-fuchsia-300' : 'text-ink/50 hover:text-ink/80 dark:text-zinc-400 dark:hover:text-zinc-200',
       )}
     >
-      <span className={cx('relative flex h-8 w-14 items-center justify-center rounded-full transition-colors', active && 'bg-violet-100 dark:bg-violet-500/20')}>
+      <span className="relative flex h-8 w-12 items-center justify-center">
         {children}
         {badge !== undefined && (
-          <span className="absolute -top-1 right-0 min-w-5 rounded-full bg-zinc-800 px-1.5 text-center text-[10px] leading-5 font-bold text-white tabular-nums dark:bg-zinc-200 dark:text-zinc-900">
+          <span className="absolute -top-0.5 right-0 min-w-[18px] rounded-full bg-ink px-1 text-center text-[10px] leading-[18px] font-bold text-white tabular-nums ring-2 ring-white dark:bg-white dark:text-ink dark:ring-[#1a1422]">
             {badge > 99 ? '99+' : badge}
           </span>
         )}
       </span>
       {label}
+      <span className={cx('h-1 w-1 rounded-full transition', active ? 'bg-fuchsia-600 dark:bg-fuchsia-300' : 'bg-transparent')} aria-hidden="true" />
     </a>
   )
 }

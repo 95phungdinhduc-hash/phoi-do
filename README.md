@@ -1,5 +1,7 @@
 # Phối Đồ 👗 — gợi ý phối đồ từ tủ đồ của bạn
 
+> Thiết kế & phát triển bởi **LittleDuckii** 🐥
+
 **🔗 Dùng ngay: <https://phoi-do.vercel.app>**
 
 Web app tiếng Việt, ưu tiên điện thoại: nhập các món đồ bạn có, chọn **dịp** và **thời tiết**, app gợi ý
@@ -9,6 +11,18 @@ chỉ nằm trên máy người dùng.
 - Chạy hoàn toàn trên trình duyệt (site tĩnh, không server, không database).
 - Cài được lên màn hình chính iPhone/Android (PWA), vẫn mở được khi mạng yếu/mất mạng.
 - Tự đổi giao diện sáng/tối theo cài đặt của máy.
+
+## Giao diện
+
+- Icon riêng: chiếc váy phối 3 khối màu trên móc treo, nền tím – hồng (tạo bằng code, xem `public/icons/`).
+- Font **Be Vietnam Pro** (thiết kế cho tiếng Việt) + **Playfair Display** cho tiêu đề kiểu tạp chí thời trang —
+  tự lưu trữ cùng web, không gọi Google Fonts.
+- Mỗi món đồ có **hình minh hoạ vector tô đúng màu** (áo thun, sơ mi, len, áo khoác, quần, short, chân váy, đầm,
+  sneaker, cao gót, bốt, sandal, giày lười, túi, balo, kính, mũ, đồng hồ, thắt lưng, khăn, trang sức) —
+  xem `src/components/Garment.tsx`.
+- Mỗi bộ đồ được dựng thành **phối cảnh** (áo khoác sau áo, quần/váy, đôi giày, túi và phụ kiện hai bên)
+  trên nền ánh màu của chính bộ đó, kèm vòng điểm số.
+- Chế độ sáng/tối tự theo máy, hiệu ứng nhẹ nhàng (tự tắt nếu máy bật "giảm chuyển động").
 
 ## Tính năng
 
@@ -173,3 +187,7 @@ export async function POST(request: Request): Promise<Response> {
 - `src/engine/parse.test.ts` — đoán Loại/Màu từ tiếng Việt (có dấu, không dấu, "quần jean xanh" → xanh jean, "chân váy" → Quần…).
 - `src/engine/generate.test.ts` — bộ đồ hợp lệ, sắp xếp theo điểm, không trùng, "Phối lại" ra bộ khác, thời tiết/dịp được tôn trọng.
 - `src/lib/backup.test.ts` — xuất/nhập file JSON, bỏ qua dữ liệu hỏng.
+
+## Nhà phát triển
+
+**LittleDuckii** 🐥 — thiết kế & phát triển Phối Đồ.

@@ -1,7 +1,7 @@
 {
   "name": "Phối Đồ – Gợi ý phối đồ từ tủ đồ của bạn",
   "short_name": "Phối Đồ",
-  "description": "Nhập tủ đồ của bạn, chọn dịp và thời tiết, app gợi ý những bộ phối hợp màu.",
+  "description": "Nhập tủ đồ của bạn, chọn dịp và thời tiết, app gợi ý những bộ phối hợp màu. Phát triển bởi LittleDuckii.",
   "lang": "vi",
   "dir": "ltr",
   "id": "/",
@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f5fb",
-  "theme_color": "#6d28d9",
+  "background_color": "#1a0536",
+  "theme_color": "#5b21b6",
   "categories": ["lifestyle", "shopping"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

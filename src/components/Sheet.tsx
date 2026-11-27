@@ -43,32 +43,33 @@ export function Sheet({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="animate-fade-in absolute inset-0 bg-zinc-950/45 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="animate-fade-in absolute inset-0 bg-[#12071f]/50 backdrop-blur-[3px]" onClick={onClose} />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-sheet-in relative flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-[28px] bg-zinc-50 shadow-2xl outline-none sm:rounded-[28px] dark:bg-zinc-900"
+        className="animate-sheet-in relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[32px] bg-paper shadow-2xl shadow-fuchsia-950/30 outline-none sm:rounded-[32px] dark:bg-[#16111d]"
       >
-        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-zinc-300 sm:hidden dark:bg-zinc-700" aria-hidden="true" />
-        <header className="flex items-center gap-2 px-4 pt-1 pb-2">
-          <h2 id={titleId} className="flex-1 text-lg font-bold">
+        <div className="bg-brand absolute inset-x-0 top-0 h-1 opacity-80" aria-hidden="true" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-ink/15 sm:hidden dark:bg-white/20" aria-hidden="true" />
+        <header className="flex items-center gap-2 px-5 pt-2 pb-2">
+          <h2 id={titleId} className="font-display flex-1 text-[22px] font-bold tracking-tight">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="-mr-2 flex size-11 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="-mr-2 flex size-11 items-center justify-center rounded-full bg-ink/5 text-ink/60 hover:bg-ink/10 dark:bg-white/8 dark:text-zinc-300 dark:hover:bg-white/12"
           >
             <IconX className="size-5" />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
         {footer && (
-          <div className="border-t border-zinc-200 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] dark:border-zinc-800">
+          <div className="border-t border-ink/8 bg-white/60 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur dark:border-white/8 dark:bg-white/3">
             {footer}
           </div>
         )}

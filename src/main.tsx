@@ -2,6 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { ToastProvider } from './components/Toast.tsx'
+// Font tự lưu trữ (không gọi Google Fonts) — trình duyệt chỉ tải phần chữ Việt + Latin cần dùng.
+import '@fontsource/be-vietnam-pro/400.css'
+import '@fontsource/be-vietnam-pro/500.css'
+import '@fontsource/be-vietnam-pro/600.css'
+import '@fontsource/be-vietnam-pro/700.css'
+import '@fontsource-variable/playfair-display/wght.css'
+import '@fontsource-variable/playfair-display/wght-italic.css'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(

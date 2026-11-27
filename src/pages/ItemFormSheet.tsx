@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { Garment, garmentTint } from '../components/Garment'
 import { Sheet } from '../components/Sheet'
 import { btn, Chip, ColorPicker, cx, field, SectionTitle } from '../components/ui'
 import {
   CATEGORIES,
   CATEGORY_EMOJI,
   CATEGORY_LABEL,
+  COLORS,
   parseItem,
   SEASON_LABEL,
   SEASONS,
@@ -100,8 +102,28 @@ export function ItemFormSheet({
           save()
         }}
       >
+        <div
+          className="flex items-center gap-4 rounded-[24px] border border-ink/6 bg-white/60 p-3 dark:border-white/8 dark:bg-white/4"
+          style={{ backgroundImage: garmentTint(color ?? 'gray') }}
+          aria-hidden="true"
+        >
+          <Garment
+            category={category ?? 'top'}
+            color={color ?? 'gray'}
+            name={name}
+            className={cx('size-[84px] shrink-0 drop-shadow-md transition', !category && 'opacity-30')}
+          />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-wide text-ink/45 uppercase dark:text-zinc-400">Xem trước</p>
+            <p className="truncate text-[17px] font-semibold">{name.trim() || 'Tên món đồ'}</p>
+            <p className="text-sm text-ink/55 dark:text-zinc-400">
+              {category ? CATEGORY_LABEL[category] : 'Chưa chọn loại'} · {color ? COLORS[color].label : 'chưa chọn màu'}
+            </p>
+          </div>
+        </div>
+
         <div>
-          <label htmlFor="item-name" className="mb-2 block text-sm font-semibold">
+          <label htmlFor="item-name" className="mb-2 block text-[13px] font-semibold tracking-wide text-ink/55 uppercase dark:text-zinc-400">
             Tên món
           </label>
           <input
@@ -116,7 +138,7 @@ export function ItemFormSheet({
             autoFocus={isNew}
           />
           {isNew && guessed && (
-            <p className="mt-1.5 text-xs text-violet-700 dark:text-violet-300">
+            <p className="mt-1.5 text-xs font-medium text-fuchsia-700 dark:text-fuchsia-300">
               ✨ Đã tự đoán loại, màu từ tên — bấm để sửa nếu chưa đúng.
             </p>
           )}
