@@ -25,6 +25,7 @@ export interface OutfitParts {
   dress?: WardrobeItem
   shoes?: WardrobeItem
   bag?: WardrobeItem
+  jewelry?: WardrobeItem
   accessory?: WardrobeItem
 }
 
@@ -42,7 +43,7 @@ export interface ScoreBreakdown {
 export interface Outfit {
   /** Chữ ký duy nhất của bộ (ghép id các món đã sắp xếp). */
   signature: string
-  /** Các món theo thứ tự hiển thị: áo khoác, áo, quần/váy, giày, túi, phụ kiện. */
+  /** Các món theo thứ tự hiển thị: áo khoác, áo, quần/váy, giày, túi, trang sức, phụ kiện. */
   items: WardrobeItem[]
   score: ScoreBreakdown
   /** Một câu giải thích ngắn vì sao bộ này hợp. */

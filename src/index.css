@@ -2,7 +2,11 @@
 
 /* ------------------------------------------------------------------ Giao diện Phối Đồ
    Font: Be Vietnam Pro (thân chữ, thiết kế cho tiếng Việt) + Playfair Display (tiêu đề kiểu tạp chí).
-   Màu thương hiệu: tím → hồng tím → hồng san hô, nền ngà ấm (sáng) / tím đêm (tối). */
+   Màu thương hiệu đổi theo người dùng chọn phối cho ai (thuộc tính data-theme trên <html>):
+     - all (Cả nam & nữ): tím → hồng tím → hồng san hô
+     - female (Nữ): hồng
+     - male (Nam): xanh dương
+   Mọi lớp "accent-*" (bg-accent-500, ring-accent-400…) lấy màu từ bảng của giao diện đang dùng. */
 
 @theme {
   --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -10,8 +14,22 @@
 
   --color-paper: #fbf8f6;
   --color-night: #0d0a12;
+  --color-dusk: #1a1422;
   --color-ink: #1c1525;
   --color-mist: #f3eef5;
+
+  /* Bảng màu nhấn (mặc định: hồng tím). Mỗi giao diện ghi đè bên dưới. */
+  --color-accent-50: #fdf4ff;
+  --color-accent-100: #fae8ff;
+  --color-accent-200: #f5d0fe;
+  --color-accent-300: #f0abfc;
+  --color-accent-400: #e879f9;
+  --color-accent-500: #d946ef;
+  --color-accent-600: #c026d3;
+  --color-accent-700: #a21caf;
+  --color-accent-800: #86198f;
+  --color-accent-900: #701a75;
+  --color-accent-950: #4a044e;
 
   --animate-sheet-in: sheet-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
   --animate-fade-in: fade-in 0.2s ease-out;
@@ -93,14 +111,111 @@
 :root {
   color-scheme: light dark;
   -webkit-tap-highlight-color: transparent;
-  --brand: linear-gradient(120deg, #7c3aed 0%, #c026d3 52%, #f43f5e 100%);
-  --brand-text: linear-gradient(120deg, #6d28d9 0%, #c026d3 50%, #e11d48 100%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand-text: linear-gradient(120deg, #c4b5fd 0%, #f0abfc 50%, #fda4af 100%);
-  }
+/* ------------------------------------------------------------------ Ba giao diện màu */
+
+:root,
+[data-theme='all'] {
+  --color-accent-50: #fdf4ff;
+  --color-accent-100: #fae8ff;
+  --color-accent-200: #f5d0fe;
+  --color-accent-300: #f0abfc;
+  --color-accent-400: #e879f9;
+  --color-accent-500: #d946ef;
+  --color-accent-600: #c026d3;
+  --color-accent-700: #a21caf;
+  --color-accent-800: #86198f;
+  --color-accent-900: #701a75;
+  --color-accent-950: #4a044e;
+  --brand-1: #7c3aed;
+  --brand-2: #c026d3;
+  --brand-3: #f43f5e;
+  --brand-text: linear-gradient(120deg, #6d28d9 0%, #c026d3 50%, #e11d48 100%);
+  --brand-text-dark: linear-gradient(120deg, #c4b5fd 0%, #f0abfc 50%, #fda4af 100%);
+  --glow: 91 33 182;
+  --aurora-1: rgb(167 139 250 / 0.3);
+  --aurora-2: rgb(244 114 182 / 0.24);
+  --aurora-3: rgb(253 186 116 / 0.18);
+  --aurora-1-dark: rgb(124 58 237 / 0.28);
+  --aurora-2-dark: rgb(192 38 211 / 0.2);
+  --aurora-3-dark: rgb(244 63 94 / 0.12);
+}
+
+/* Nữ: hồng */
+[data-theme='female'] {
+  --color-accent-50: #fdf2f8;
+  --color-accent-100: #fce7f3;
+  --color-accent-200: #fbcfe8;
+  --color-accent-300: #f9a8d4;
+  --color-accent-400: #f472b6;
+  --color-accent-500: #ec4899;
+  --color-accent-600: #db2777;
+  --color-accent-700: #be185d;
+  --color-accent-800: #9d174d;
+  --color-accent-900: #831843;
+  --color-accent-950: #500724;
+  --brand-1: #d6246e;
+  --brand-2: #ec4899;
+  --brand-3: #f2558f;
+  --brand-text: linear-gradient(120deg, #be185d 0%, #db2777 50%, #e8457f 100%);
+  --brand-text-dark: linear-gradient(120deg, #f9a8d4 0%, #fbcfe8 50%, #fda4c4 100%);
+  --glow: 190 24 93;
+  --aurora-1: rgb(249 168 212 / 0.36);
+  --aurora-2: rgb(253 164 196 / 0.28);
+  --aurora-3: rgb(254 205 211 / 0.3);
+  --aurora-1-dark: rgb(219 39 119 / 0.26);
+  --aurora-2-dark: rgb(236 72 153 / 0.18);
+  --aurora-3-dark: rgb(244 63 94 / 0.12);
+}
+
+/* Nam: xanh dương */
+[data-theme='male'] {
+  --color-accent-50: #eff6ff;
+  --color-accent-100: #dbeafe;
+  --color-accent-200: #bfdbfe;
+  --color-accent-300: #93c5fd;
+  --color-accent-400: #60a5fa;
+  --color-accent-500: #3b82f6;
+  --color-accent-600: #2563eb;
+  --color-accent-700: #1d4ed8;
+  --color-accent-800: #1e40af;
+  --color-accent-900: #1e3a8a;
+  --color-accent-950: #172554;
+  --brand-1: #1e40af;
+  --brand-2: #2563eb;
+  --brand-3: #0284c7;
+  --brand-text: linear-gradient(120deg, #1e3a8a 0%, #1d4ed8 50%, #0369a1 100%);
+  --brand-text-dark: linear-gradient(120deg, #93c5fd 0%, #bfdbfe 50%, #7dd3fc 100%);
+  --glow: 29 78 216;
+  --aurora-1: rgb(147 197 253 / 0.34);
+  --aurora-2: rgb(125 211 252 / 0.26);
+  --aurora-3: rgb(165 180 252 / 0.2);
+  --aurora-1-dark: rgb(37 99 235 / 0.28);
+  --aurora-2-dark: rgb(2 132 199 / 0.2);
+  --aurora-3-dark: rgb(79 70 229 / 0.14);
+}
+
+/* Nền giấy / nền đêm ánh theo màu giao diện (chỉ ở gốc trang). */
+:root[data-theme='female'] {
+  --color-paper: #fdf7f9;
+  --color-mist: #fbedf3;
+  --color-night: #110a0e;
+  --color-dusk: #20141b;
+  --color-ink: #26151e;
+}
+:root[data-theme='male'] {
+  --color-paper: #f6f9fc;
+  --color-mist: #e9f0f9;
+  --color-night: #080c14;
+  --color-dusk: #121b2a;
+  --color-ink: #131b2c;
+}
+
+/* Gradient ghép từ ba màu của giao diện (khai báo lại ở mỗi phần tử có data-theme). */
+:root,
+[data-theme] {
+  --brand: linear-gradient(120deg, var(--brand-1) 0%, var(--brand-2) 52%, var(--brand-3) 100%);
 }
 
 html {
@@ -120,19 +235,22 @@ body {
 
 @utility text-brand {
   background-image: var(--brand-text);
+  @media (prefers-color-scheme: dark) {
+    background-image: var(--brand-text-dark);
+  }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 @layer components {
-  /* Thẻ kính mờ nhẹ, bóng tím rất nhạt */
+  /* Thẻ kính mờ nhẹ, bóng ánh màu giao diện rất nhạt */
   .surface {
     background-color: rgb(255 255 255 / 0.82);
     border: 1px solid rgb(28 21 37 / 0.06);
     box-shadow:
       0 1px 2px rgb(28 21 37 / 0.04),
-      0 14px 34px -18px rgb(91 33 182 / 0.28);
+      0 14px 34px -18px rgb(var(--glow) / 0.28);
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
@@ -144,9 +262,9 @@ body {
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(55% 38% at 0% 0%, rgb(167 139 250 / 0.3), transparent 70%),
-      radial-gradient(50% 32% at 100% 4%, rgb(244 114 182 / 0.24), transparent 70%),
-      radial-gradient(70% 40% at 50% 104%, rgb(253 186 116 / 0.18), transparent 70%);
+      radial-gradient(55% 38% at 0% 0%, var(--aurora-1), transparent 70%),
+      radial-gradient(50% 32% at 100% 4%, var(--aurora-2), transparent 70%),
+      radial-gradient(70% 40% at 50% 104%, var(--aurora-3), transparent 70%);
   }
 
   /* Vệt sáng lướt qua nút chính */
@@ -173,9 +291,9 @@ body {
     }
     .aurora {
       background:
-        radial-gradient(55% 38% at 0% 0%, rgb(124 58 237 / 0.28), transparent 70%),
-        radial-gradient(50% 32% at 100% 4%, rgb(192 38 211 / 0.2), transparent 70%),
-        radial-gradient(70% 40% at 50% 104%, rgb(244 63 94 / 0.12), transparent 70%);
+        radial-gradient(55% 38% at 0% 0%, var(--aurora-1-dark), transparent 70%),
+        radial-gradient(50% 32% at 100% 4%, var(--aurora-2-dark), transparent 70%),
+        radial-gradient(70% 40% at 50% 104%, var(--aurora-3-dark), transparent 70%);
     }
   }
 }

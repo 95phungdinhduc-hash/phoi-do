@@ -261,6 +261,9 @@ export function Garment({
   const fillRule = shape.evenOdd ? 'evenodd' : undefined
   const hasPattern = pattern !== 'solid' && pattern !== 'graphic'
   const gy = GRAPHIC_Y[category] ?? 55
+  // Đá quý: trong suốt khi món đồ màu trung tính/ánh kim; ánh theo màu món đồ khi là màu nổi (đá đỏ, đá xanh…).
+  const tinted = COLORS[color].tone !== 'neutral' && !metallic
+  const gemBase = tinted ? mix(hex, '#ffffff', 0.25) : '#dcefff'
 
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
@@ -280,6 +283,14 @@ export function Garment({
             <stop offset="1" stopColor="#000" stopOpacity="0.12" />
           </linearGradient>
         )}
+        {shape.gem && (
+          <linearGradient id={`${uid}g`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.45" stopColor={gemBase} />
+            <stop offset="0.7" stopColor={mix(gemBase, '#000000', tinted ? 0.25 : 0.12)} />
+            <stop offset="1" stopColor="#ffffff" />
+          </linearGradient>
+        )}
         {hasPattern && <PatternDef id={`${uid}p`} pattern={pattern} hex={hex} />}
         {pattern === 'graphic' && (
           <clipPath id={`${uid}c`}>
@@ -294,7 +305,7 @@ export function Garment({
       {shape.strokes && (
         <path d={shape.strokes} fill="none" stroke={hex} strokeWidth={3.6} strokeLinecap="round" strokeLinejoin="round" />
       )}
-      {shape.dark && <path d={shape.dark} fill={darkFill} stroke={outline} strokeWidth={1.6} strokeLinejoin="round" />}
+      {shape.dark && <path d={shape.dark} fill={darkFill} fillRule={fillRule} stroke={outline} strokeWidth={1.6} strokeLinejoin="round" />}
       <path
         d={shape.body}
         fill={hex}
@@ -313,6 +324,10 @@ export function Garment({
       )}
       {!shape.bodyOpacity && <path d={shape.body} fill={`url(#${uid}s)`} fillRule={fillRule} />}
       {shape.light && <path d={shape.light} fill={lightFill} stroke={outline} strokeWidth={1.4} strokeLinejoin="round" />}
+      {shape.gem && (
+        <path d={shape.gem} fill={`url(#${uid}g)`} stroke={tinted ? mix(hex, '#000000', 0.35) : '#7d9fbd'} strokeWidth={1.3} strokeLinejoin="round" />
+      )}
+      {shape.shine && <path d={shape.shine} fill="#ffffff" opacity={0.85} />}
       {shape.lines && (
         <path d={shape.lines} fill="none" stroke={detail} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />
       )}

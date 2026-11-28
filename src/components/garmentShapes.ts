@@ -6,6 +6,8 @@
  *  - light: mảng màu sáng (đế sneaker, cúc áo, mặt đồng hồ…)
  *  - lines: đường chi tiết (đường may, nếp gấp, dây giày…)
  *  - strokes: nét vẽ bằng chính màu món đồ (quai túi, dây chuyền…)
+ *  - gem: viên đá lấp lánh (trong suốt, hoặc ánh theo màu món đồ nếu là màu nổi)
+ *  - shine: chấm/vệt sáng trắng không viền (ánh ngọc trai, ánh kim loại)
  */
 import type { KindId } from '../engine'
 
@@ -18,12 +20,60 @@ export interface Shape {
   strokes?: string
   /** Độ đậm của thân (kính gọng: tròng trong suốt). */
   bodyOpacity?: number
+  gem?: string
+  shine?: string
   /** Dùng quy tắc tô even-odd (vòng tay rỗng ở giữa). */
   evenOdd?: boolean
 }
 
 const dot = (x: number, y: number, r = 1.7) => `M${x + r} ${y} a${r} ${r} 0 1 1 ${-2 * r} 0 a${r} ${r} 0 1 1 ${2 * r} 0 Z`
 const dots = (pts: Array<[number, number]>, r?: number) => pts.map(([x, y]) => dot(x, y, r)).join(' ')
+
+// ----- Hình học cho trang sức
+const f1 = (n: number) => Math.round(n * 10) / 10
+/** Vòng tròn rỗng (dùng với evenOdd). */
+const hoop = (x: number, y: number, R: number, r: number) => `${dot(x, y, R)} ${dot(x, y, r)}`
+const ell = (x: number, y: number, rx: number, ry: number) =>
+  `M${x + rx} ${y} a${rx} ${ry} 0 1 1 ${-2 * rx} 0 a${rx} ${ry} 0 1 1 ${2 * rx} 0 Z`
+/** Hình thoi (viên đá). */
+const diamond = (x: number, y: number, w: number, h = w) => `M${x} ${y - h} L${x + w} ${y} L${x} ${y + h} L${x - w} ${y} Z`
+/** n điểm trên đường cong bậc hai (x0,y0) → (x2,y2), điểm điều khiển (x1,y1). */
+function qpts(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, n: number): Array<[number, number]> {
+  return Array.from({ length: n }, (_, i) => {
+    const t = n === 1 ? 0.5 : i / (n - 1)
+    const u = 1 - t
+    return [f1(u * u * x0 + 2 * u * t * x1 + t * t * x2), f1(u * u * y0 + 2 * u * t * y1 + t * t * y2)] as [number, number]
+  })
+}
+/** n điểm đều trên đường tròn; góc 0° ở đỉnh, tăng theo chiều kim đồng hồ. */
+function cpts(cx: number, cy: number, R: number, n: number, from = 0, to = 360): Array<[number, number]> {
+  const full = to - from >= 360
+  return Array.from({ length: n }, (_, i) => {
+    const a = ((from + ((to - from) * i) / (full ? n : Math.max(1, n - 1))) * Math.PI) / 180
+    return [f1(cx + R * Math.sin(a)), f1(cy - R * Math.cos(a))] as [number, number]
+  })
+}
+/** Vành cung hở (nhẫn hở, vòng hở, ear cuff) từ góc a0 đến a1 theo chiều kim đồng hồ. */
+function arcBand(cx: number, cy: number, R: number, r: number, a0: number, a1: number): string {
+  const pt = (rad: number, deg: number) => {
+    const a = (deg * Math.PI) / 180
+    return `${f1(cx + rad * Math.sin(a))} ${f1(cy - rad * Math.cos(a))}`
+  }
+  const large = a1 - a0 > 180 ? 1 : 0
+  return `M${pt(R, a0)} A${R} ${R} 0 ${large} 1 ${pt(R, a1)} L${pt(r, a1)} A${r} ${r} 0 ${large} 0 ${pt(r, a0)} Z`
+}
+const heart = (x: number, y: number, s: number) =>
+  `M${x} ${f1(y + 1.1 * s)} C${f1(x - s)} ${f1(y + 0.6 * s)} ${f1(x - 0.8 * s)} ${f1(y - 0.25 * s)} ${x} ${f1(y + 0.15 * s)} C${f1(x + 0.8 * s)} ${f1(y - 0.25 * s)} ${f1(x + s)} ${f1(y + 0.6 * s)} ${x} ${f1(y + 1.1 * s)} Z`
+/** Chấm sáng lệch lên trên-trái của mỗi hạt (ngọc trai, hạt gỗ). */
+const glints = (pts: Array<[number, number]>, r: number) => dots(pts.map(([x, y]) => [f1(x - r * 0.35), f1(y - r * 0.35)]), f1(r * 0.3))
+const even = <T,>(a: T[]) => a.filter((_, i) => i % 2 === 0)
+const odd = <T,>(a: T[]) => a.filter((_, i) => i % 2 === 1)
+
+const PEARLS = qpts(16, 12, 50, 96, 84, 12, 13)
+const CUBAN = qpts(14, 10, 50, 96, 86, 10, 11)
+const BEADS_NECK = qpts(16, 12, 50, 92, 84, 12, 15)
+const AGAR = cpts(50, 50, 27, 12)
+const STONES = cpts(50, 50, 27, 14)
 
 // ---------------------------------------------------------------- Áo
 const TSHIRT = 'M36 13 L45 9 Q50 16 55 9 L64 13 L86 26 L79 41 L69 36 L69 88 Q50 91 31 88 L31 36 L21 41 L14 26 Z'
@@ -328,17 +378,6 @@ export const SHAPES: Record<KindId, Shape> = {
   },
   belt: { body: 'M3 41 H97 V59 H3 Z', lines: 'M57 36 H77 V64 H57 Z M67 50 H88 M20 50 h0.1 M30 50 h0.1 M40 50 h0.1' },
   scarf: { body: 'M18 16 Q50 30 82 16 L77 34 Q60 44 62 60 L71 90 H56 L50 62 Q46 46 29 35 Z', lines: 'M57 90 L58 97 M62 90 L63 97 M67 90 L68 97 M24 25 Q50 37 76 25' },
-  necklace: { strokes: 'M20 14 Q50 74 80 14', body: 'M50 60 Q60 72 50 86 Q40 72 50 60 Z', lines: 'M50 66 L50 80' },
-  earrings: {
-    strokes: 'M32 12 Q25 12 27 22 M68 12 Q61 12 63 22',
-    body: 'M27 22 L35 40 Q27 54 19 40 Z M63 22 L71 40 Q63 54 55 40 Z',
-    light: dots([[27, 22], [63, 22]], 2.4),
-  },
-  bracelet: {
-    body: 'M50 22 a28 28 0 1 1 0 56 a28 28 0 1 1 0 -56 Z M50 32 a18 18 0 1 0 0 36 a18 18 0 1 0 0 -36 Z',
-    evenOdd: true,
-    light: dots([[50, 27], [73, 42], [68, 68], [32, 68], [27, 42]], 2.4),
-  },
   tie: { body: 'M44 8 H56 L58 18 L52 22 L60 78 L50 92 L40 78 L48 22 L42 18 Z', dark: 'M43 8 H57 L58.5 18 L50 24 L41.5 18 Z', lines: 'M47 34 L57 44 M45 50 L58 62 M44 66 L56 78' },
   hairclip: { body: 'M50 50 L14 28 Q6 50 14 72 Z M50 50 L86 28 Q94 50 86 72 Z', dark: 'M43 41 H57 V59 H43 Z', lines: 'M20 38 L40 48 M20 62 L40 52 M80 38 L60 48 M80 62 L60 52' },
   socks: {
@@ -545,13 +584,6 @@ export const SHAPES: Record<KindId, Shape> = {
   drawstring: { body: 'M24 30 H76 L80 90 H20 Z', strokes: 'M24 31 L14 92 M76 31 L86 92', lines: 'M24 37 H76' },
 
   // ----- Phụ kiện
-  ring: {
-    body: 'M50 40 a22 22 0 1 1 0 44 a22 22 0 1 1 0 -44 Z M50 47 a15 15 0 1 0 0 30 a15 15 0 1 0 0 -30 Z',
-    evenOdd: true,
-    light: 'M42 34 L50 22 L58 34 L50 44 Z',
-  },
-  brooch: { body: 'M50 18 L58 40 L80 40 L62 54 L70 76 L50 62 L30 76 L38 54 L20 40 L42 40 Z', light: dot(50, 48, 6) },
-  anklet: { strokes: 'M12 38 Q50 82 88 38', body: 'M50 60 Q58 68 50 80 Q42 68 50 60 Z', light: dots([[24, 52], [36, 60], [64, 60], [76, 52]], 2.2) },
   hairband: { body: 'M12 76 Q12 20 50 20 Q88 20 88 76 L79 76 Q79 30 50 30 Q21 30 21 76 Z', lines: 'M16 58 Q18 28 50 25 Q82 28 84 58' },
   scrunchie: {
     body: 'M50 20 Q62 16 68 26 Q80 24 80 36 Q90 44 84 54 Q90 64 80 70 Q80 82 68 80 Q62 90 50 86 Q38 90 32 80 Q20 82 20 70 Q10 64 16 54 Q10 44 20 36 Q20 24 32 26 Q38 16 50 20 Z M50 40 a13 13 0 1 0 0 26 a13 13 0 1 0 0 -26 Z',
@@ -588,13 +620,225 @@ export const SHAPES: Record<KindId, Shape> = {
     strokes: 'M22 66 Q28 84 44 84',
     lines: 'M12 66 H90 M30 32 Q40 28 48 30 M28 44 Q36 40 46 42',
   },
-  cufflinks: { body: 'M20 38 h24 v24 h-24 Z M56 38 h24 v24 h-24 Z', light: dots([[32, 50], [68, 50]], 5) },
-  choker: { strokes: 'M14 26 Q50 62 86 26', body: 'M50 44 a6 6 0 1 1 0 12 a6 6 0 1 1 0 -12 Z', light: dot(50, 50, 2.4) },
   bandana: { strokes: 'M12 30 L3 22 M88 30 L97 22', body: 'M12 30 H88 L50 84 Z', lines: 'M20 36 H80 M30 46 Q36 40 40 48 M58 46 Q64 40 68 48 M44 62 Q50 56 54 64' },
   smartwatch: {
     dark: 'M38 4 H62 V30 H38 Z M38 70 H62 V96 H38 Z',
     body: 'M34 26 H66 Q72 26 72 32 V68 Q72 74 66 74 H34 Q28 74 28 68 V32 Q28 26 34 26 Z',
     light: 'M36 33 H64 V67 H36 Z',
     lines: 'M42 50 H48 L51 42 L54 58 L57 50 H60',
+  },
+
+  // ===== Trang sức
+  // Dây chuyền
+  necklace: { strokes: 'M18 12 Q50 92 82 12', body: 'M50 52 Q57 61 50 73 Q43 61 50 52 Z', light: dot(50, 52, 2.6) },
+  pendant: { strokes: 'M18 10 Q50 84 82 10', light: dot(50, 47, 2.6), body: dot(50, 62, 12), gem: diamond(50, 62, 7, 9), shine: dot(46, 58, 1.6) },
+  'pearl-necklace': { body: dots(PEARLS, 4.6), shine: glints(PEARLS, 4.6) },
+  cross: { strokes: 'M24 10 Q50 66 76 10', light: dot(50, 38, 2.4), body: 'M46 41 h8 v11 h11 v8 h-11 v24 h-8 v-24 h-11 v-8 h11 Z' },
+  dogtag: {
+    strokes: 'M24 8 Q50 60 76 8',
+    body: 'M38 38 H62 Q68 38 68 44 V78 Q68 84 62 84 H38 Q32 84 32 78 V44 Q32 38 38 38 Z',
+    lines: 'M47 44 H53 M39 58 H61 M39 65 H56 M39 72 H59',
+  },
+  locket: { strokes: 'M22 8 Q50 66 78 8', light: dot(50, 40, 2.6), body: ell(50, 60, 14, 17), lines: `${ell(50, 60, 8.5, 11)} M64 60 h-3`, shine: dot(44, 52, 1.8) },
+  lariat: {
+    strokes: 'M18 10 Q34 42 50 46 Q66 42 82 10 M50 46 V76',
+    light: dot(50, 46, 3.2),
+    body: 'M50 74 Q58 83 50 95 Q42 83 50 74 Z',
+    shine: dot(47.5, 82, 1.4),
+  },
+  'name-necklace': {
+    strokes: 'M14 12 Q20 44 29 53 M86 12 Q80 44 71 48',
+    body: 'M28 50 Q39 43 50 48 Q61 53 72 46 L73 55 Q61 62 50 57 Q39 52 27 59 Z',
+    lines: 'M33 54 q2.5 -4 5 0 q2.5 4 5 0 M46 53 l2 -4 l2 4 M55 55 q2.5 -4 5 0 q2 3 4 0',
+  },
+  layered: {
+    strokes: 'M20 10 Q50 36 80 10 M17 12 Q50 66 83 12 M14 14 Q50 100 86 14',
+    light: dots([[50, 23], [50, 39]], 2.8),
+    body: 'M50 57 Q57 65 50 76 Q43 65 50 57 Z',
+  },
+  'cuban-chain': { body: CUBAN.map(([x, y]) => hoop(x, y, 5.6, 2.3)).join(' '), evenOdd: true },
+  kieng: {
+    body: 'M10 22 Q50 104 90 22 L82 20 Q50 84 18 20 Z',
+    light: dots([[14, 21], [86, 21]], 4.6),
+    gem: diamond(50, 60, 6, 8),
+  },
+  'statement-necklace': {
+    strokes: 'M18 8 Q22 28 30 36 M82 8 Q78 28 70 36',
+    body: 'M28 34 Q50 46 72 34 Q74 54 62 66 Q50 76 38 66 Q26 54 28 34 Z',
+    lines: 'M31 41 Q50 52 69 41',
+    gem: `${diamond(50, 56, 6, 8)} ${diamond(38, 49, 3.6, 4.6)} ${diamond(62, 49, 3.6, 4.6)}`,
+    light: dots([[42, 66], [58, 66]], 2.4),
+  },
+  'beaded-necklace': { dark: dots(odd(BEADS_NECK), 3.9), body: dots(even(BEADS_NECK), 3.9), shine: glints(BEADS_NECK, 3.9) },
+  choker: { strokes: 'M14 26 Q50 62 86 26', body: 'M50 44 a6 6 0 1 1 0 12 a6 6 0 1 1 0 -12 Z', light: dot(50, 50, 2.4) },
+  'jade-pendant': {
+    strokes: 'M24 8 Q50 56 76 8',
+    dark: 'M45 31 h10 v10 h-10 Z',
+    body: hoop(50, 64, 22, 7),
+    evenOdd: true,
+    lines: dot(50, 64, 15),
+    shine: 'M33 56 Q36 47 44 44 L45 47 Q38 50 36 57 Z',
+  },
+  buddha: {
+    strokes: 'M24 8 Q50 56 76 8',
+    light: dot(50, 35, 3),
+    body: 'M50 38 Q68 38 68 58 V78 Q68 86 60 86 H40 Q32 86 32 78 V58 Q32 38 50 38 Z',
+    lines: 'M54 51 a4 4 0 1 1 -8 0 a4 4 0 1 1 8 0 Z M40 79 Q40 62 50 60 Q60 62 60 79 Z M43 74 H57 M50 43 Q63 43 63 58 V77 Q63 81 59 81 H41 Q37 81 37 77 V58 Q37 43 50 43 Z',
+  },
+  'jewelry-set': {
+    strokes: 'M26 14 Q50 70 74 14',
+    body: 'M50 42 Q58 52 50 64 Q42 52 50 42 Z M12 62 Q18 70 12 80 Q6 70 12 62 Z M88 62 Q94 70 88 80 Q82 70 88 62 Z',
+    light: dots([[12, 56], [88, 56]], 3),
+    gem: diamond(50, 53, 3.5, 5),
+  },
+
+  // Bông tai
+  earrings: {
+    strokes: 'M32 12 Q25 12 27 22 M68 12 Q61 12 63 22',
+    body: 'M27 22 L35 40 Q27 54 19 40 Z M63 22 L71 40 Q63 54 55 40 Z',
+    light: dots([[27, 22], [63, 22]], 2.4),
+  },
+  stud: { body: dots([[30, 50], [70, 50]], 10), gem: dots([[30, 50], [70, 50]], 6.4), shine: dots([[27.5, 47.5], [67.5, 47.5]], 1.7) },
+  hoop: { body: `${hoop(30, 54, 18, 14)} ${hoop(70, 54, 18, 14)}`, evenOdd: true, shine: 'M15 50 Q16 42 22 39 L23 41 Q18 44 17 50 Z M55 50 Q56 42 62 39 L63 41 Q58 44 57 50 Z' },
+  huggie: {
+    body: `${hoop(32, 52, 12, 7)} ${hoop(68, 52, 12, 7)}`,
+    evenOdd: true,
+    gem: dots([...cpts(32, 52, 9.5, 4, 120, 240), ...cpts(68, 52, 9.5, 4, 120, 240)], 1.9),
+  },
+  drop: {
+    strokes: 'M30 12 V56 M70 12 V56',
+    light: dots([[30, 12], [70, 12]], 3.2),
+    body: 'M30 54 Q39 70 30 90 Q21 70 30 54 Z M70 54 Q79 70 70 90 Q61 70 70 54 Z',
+    shine: dots([[27.5, 70], [67.5, 70]], 1.5),
+  },
+  'pearl-earrings': {
+    strokes: 'M30 18 V34 M70 18 V34',
+    light: dots([[30, 18], [70, 18]], 3),
+    body: dots([[30, 46], [70, 46]], 11),
+    shine: dots([[26, 42], [66, 42]], 2.8),
+  },
+  chandelier: {
+    strokes: 'M30 6 V16 M70 6 V16',
+    body: 'M30 16 L45 44 Q30 52 15 44 Z M70 16 L85 44 Q70 52 55 44 Z',
+    lines: 'M30 16 L24 46 M30 16 L36 46 M70 16 L64 46 M70 16 L76 46',
+    light: dots([[17, 52], [23, 57], [30, 59], [37, 57], [43, 52], [57, 52], [63, 57], [70, 59], [77, 57], [83, 52]], 2.4),
+    gem: `${diamond(30, 30, 4, 5)} ${diamond(70, 30, 4, 5)}`,
+  },
+  tassel: {
+    strokes: 'M30 8 V20 M70 8 V20',
+    light: dots([[30, 8], [70, 8]], 2.6),
+    dark: 'M25 20 h10 v10 h-10 Z M65 20 h10 v10 h-10 Z',
+    body: 'M25 30 H35 L40 88 H20 Z M65 30 H75 L80 88 H60 Z',
+    lines: 'M27 36 L24 84 M30 36 V84 M33 36 L36 84 M67 36 L64 84 M70 36 V84 M73 36 L76 84',
+  },
+  'clip-earrings': {
+    dark: 'M22 30 Q30 24 38 30 V42 H22 Z M62 30 Q70 24 78 30 V42 H62 Z',
+    body: dots([[30, 56], [70, 56]], 14),
+    lines: `${dot(30, 56, 9)} ${dot(70, 56, 9)}`,
+    light: dots([[30, 56], [70, 56]], 4),
+  },
+  'ear-cuff': { body: arcBand(54, 50, 34, 25, 140, 400), gem: dots(cpts(54, 50, 29.5, 4, 200, 350), 3) },
+  'nose-ring': {
+    body: arcBand(50, 52, 22, 16, 25, 335),
+    light: dots([[58.0, 34.8], [42.0, 34.8]], 4.6),
+    gem: diamond(50, 71, 3.6),
+  },
+
+  // Vòng tay
+  bracelet: {
+    body: 'M50 22 a28 28 0 1 1 0 56 a28 28 0 1 1 0 -56 Z M50 32 a18 18 0 1 0 0 36 a18 18 0 1 0 0 -36 Z',
+    evenOdd: true,
+    light: dots([[50, 27], [73, 42], [68, 68], [32, 68], [27, 42]], 2.4),
+  },
+  'chain-bracelet': { strokes: dot(50, 50, 26), light: dots(cpts(50, 50, 26, 10, 18), 2.2), body: heart(50, 77, 8) },
+  bangle: { body: `${ell(50, 50, 36, 24)} ${ell(50, 50, 29, 16)}`, evenOdd: true, lines: 'M24 63 Q50 80 76 63', shine: 'M20 44 Q26 32 42 28 L42 31 Q29 35 23 45 Z' },
+  jade: {
+    body: hoop(50, 50, 32, 21),
+    evenOdd: true,
+    lines: 'M26 34 Q31 30 35 35 M66 72 Q71 68 76 71 M72 30 Q76 34 74 38',
+    shine: 'M24 44 Q27 32 38 26 L40 29 Q30 35 27 45 Z',
+  },
+  agarwood: { body: dots(AGAR, 6.6), shine: glints(AGAR, 6.6), lines: AGAR.map(([x, y]) => `M${x - 3} ${y + 1} q3 -2 6 0`).join(' ') },
+  'beaded-bracelet': { dark: dots(odd(STONES), 5.6), body: dots(even(STONES), 5.6), shine: glints(STONES, 5.6) },
+  'charm-bracelet': {
+    strokes: dot(50, 44, 24),
+    light: dots(cpts(50, 44, 24, 8, 22.5), 2),
+    body: `${heart(50, 72, 9)} ${dot(31, 70, 5.4)} ${dot(69, 70, 5.4)}`,
+    gem: diamond(50, 78, 2.6, 3.2),
+  },
+  tennis: { strokes: dot(50, 50, 27), gem: STONES.map(([x, y]) => diamond(x, y, 4)).join(' '), body: 'M45 19 h10 v7 h-10 Z' },
+  'leather-bracelet': {
+    body: `${ell(50, 50, 36, 22)} ${ell(50, 50, 29, 15)}`,
+    evenOdd: true,
+    lines: [30, 50, 70, 110, 130, 150]
+      .map((t) => {
+        const a = (t * Math.PI) / 180
+        const x = f1(50 + 32.5 * Math.cos(a))
+        const y = f1(50 + 18.5 * Math.sin(a))
+        return `M${x - 2.2} ${y + 2} L${x + 2.2} ${y - 2}`
+      })
+      .join(' '),
+    light: 'M43 65 h14 v9 h-14 Z',
+  },
+  'string-bracelet': { strokes: `${dot(50, 46, 22)} M46 70 L40 88 M54 70 L60 88`, body: dot(50, 68, 5.6), light: dots([[40, 88], [60, 88]], 2.6) },
+  cuff: {
+    body: arcBand(50, 50, 32, 23, 35, 325),
+    light: dots(cpts(50, 50, 27.5, 2, 35, 325), 5.6),
+    shine: 'M22 56 Q22 38 34 28 L36 31 Q26 40 25 56 Z',
+  },
+  anklet: { strokes: 'M12 38 Q50 82 88 38', body: 'M50 60 Q58 68 50 80 Q42 68 50 60 Z', light: dots([[24, 52], [36, 60], [64, 60], [76, 52]], 2.2) },
+
+  // Nhẫn
+  ring: { body: hoop(50, 56, 27, 20), evenOdd: true, shine: 'M27 52 Q29 39 41 32 L42 35 Q32 41 30 52 Z' },
+  solitaire: {
+    dark: 'M42 38 L46 28 H54 L58 38 Z',
+    body: hoop(50, 62, 24, 18),
+    evenOdd: true,
+    gem: 'M36 28 L43 16 H57 L64 28 L50 44 Z',
+    lines: 'M36 28 H64 M43 16 L47 28 L50 44 M57 16 L53 28 L50 44',
+  },
+  'ring-stack': {
+    body: [30, 50, 70].map((y) => `${ell(50, y, 30, 9)} ${ell(50, y, 25, 5.5)}`).join(' '),
+    evenOdd: true,
+    gem: [40, 50, 60].map((x) => diamond(x, 57.4, 2.4)).join(' '),
+  },
+  signet: {
+    strokes: dot(50, 60, 21),
+    dark: 'M36 48 L40 56 H60 L64 48 Z',
+    body: 'M34 22 H66 Q70 22 70 26 V46 Q70 50 66 50 H34 Q30 50 30 46 V26 Q30 22 34 22 Z',
+    lines: 'M42 30 L50 42 L58 30',
+  },
+  'couple-ring': { dark: hoop(62, 58, 22, 16.5), body: hoop(38, 52, 22, 16.5), evenOdd: true, gem: diamond(38, 30, 3.6) },
+  'statement-ring': {
+    dark: 'M40 43 L44 55 H56 L60 43 Z',
+    body: `${ell(50, 31, 19, 15)} ${hoop(50, 70, 19, 14)}`,
+    evenOdd: true,
+    gem: ell(50, 31, 13, 10),
+    shine: dot(45, 27, 2.4),
+  },
+  'open-ring': { body: arcBand(50, 58, 24, 18, 30, 330), light: dots(cpts(50, 58, 21, 2, 30, 330), 6) },
+  'midi-ring': { strokes: dot(50, 62, 21), body: dots(cpts(50, 38, 6.5, 5), 4.6), light: dot(50, 38, 3) },
+
+  // Khác
+  tiara: {
+    body: 'M10 78 Q50 60 90 78 L86 52 L72 62 L62 40 L56 54 L50 24 L44 54 L38 40 L28 62 L14 52 Z',
+    lines: 'M16 71 Q50 55 84 71',
+    light: dots([[14, 52], [38, 40], [50, 24], [62, 40], [86, 52]], 3.2),
+    gem: diamond(50, 46, 5, 7),
+  },
+  hairpin: {
+    strokes: 'M34 34 L86 88 M22 44 L16 64 M30 46 L28 70',
+    body: dots(cpts(32, 32, 10, 5), 7.5),
+    light: `${dot(32, 32, 4.5)} ${dots([[16, 66], [28, 72]], 2.6)}`,
+  },
+  tieclip: { dark: 'M14 56 H80 V62 H14 Z', body: 'M12 44 H84 Q90 44 90 50 Q90 56 84 56 H12 Z', lines: 'M18 50 H80', shine: 'M16 46.5 H60 V48 H16 Z' },
+  cufflinks: { body: 'M20 38 h24 v24 h-24 Z M56 38 h24 v24 h-24 Z', light: dots([[32, 50], [68, 50]], 5) },
+  lapelpin: { strokes: 'M50 60 V88', dark: 'M44 84 h12 v8 h-12 Z', body: dots(cpts(50, 42, 11, 6), 8), light: dot(50, 42, 6) },
+  brooch: { body: 'M50 18 L58 40 L80 40 L62 54 L70 76 L50 62 L30 76 L38 54 L20 40 L42 40 Z', light: dot(50, 48, 6) },
+  'glasses-chain': { strokes: 'M14 22 Q50 104 86 22', body: dots([[14, 22], [86, 22]], 5), light: dots(qpts(14, 22, 50, 104, 86, 22, 11).slice(1, -1), 2.6) },
+  'body-chain': {
+    strokes: 'M6 28 Q50 56 94 28 M12 34 Q50 76 88 34 M50 42 V80',
+    body: 'M50 78 Q57 86 50 96 Q43 86 50 78 Z',
+    light: dots(qpts(6, 28, 50, 56, 94, 28, 9).slice(1, -1), 2.2),
   },
 }

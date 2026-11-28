@@ -10,6 +10,11 @@ import '@fontsource/be-vietnam-pro/700.css'
 import '@fontsource-variable/playfair-display/wght.css'
 import '@fontsource-variable/playfair-display/wght-italic.css'
 import './index.css'
+import { loadPrefs } from './lib/storage.ts'
+import { applyTheme } from './lib/theme.ts'
+
+// Đặt màu giao diện (hồng / xanh dương / tím) trước khi vẽ để không bị nháy màu.
+applyTheme(loadPrefs().gender)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

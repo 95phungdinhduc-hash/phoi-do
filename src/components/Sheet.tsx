@@ -43,14 +43,14 @@ export function Sheet({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="animate-fade-in absolute inset-0 bg-[#12071f]/50 backdrop-blur-[3px]" onClick={onClose} />
+      <div className="animate-fade-in absolute inset-0 bg-night/55 backdrop-blur-[3px]" onClick={onClose} />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-sheet-in relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[32px] bg-paper shadow-2xl shadow-fuchsia-950/30 outline-none sm:rounded-[32px] dark:bg-[#16111d]"
+        className="animate-sheet-in relative flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[32px] bg-paper shadow-2xl shadow-accent-950/30 outline-none sm:rounded-[32px] dark:bg-dusk"
       >
         <div className="bg-brand absolute inset-x-0 top-0 h-1 opacity-80" aria-hidden="true" />
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-ink/15 sm:hidden dark:bg-white/20" aria-hidden="true" />

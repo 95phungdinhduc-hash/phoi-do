@@ -8,11 +8,12 @@ import { patternAdjustment } from './score'
 import type { WardrobeItem } from './types'
 
 describe('danh mục kiểu dáng', () => {
-  it('có rất nhiều kiểu, mỗi loại đồ có ít nhất 15 kiểu, phụ kiện ít nhất 30, id không trùng', () => {
-    expect(KINDS.length).toBeGreaterThanOrEqual(160)
+  it('có rất nhiều kiểu, mỗi loại đồ có ít nhất 15 kiểu, trang sức ít nhất 50, id không trùng', () => {
+    expect(KINDS.length).toBeGreaterThanOrEqual(210)
     expect(new Set(KINDS.map((k) => k.id)).size).toBe(KINDS.length)
     for (const c of CATEGORIES) expect(kindsFor(c).length).toBeGreaterThanOrEqual(15)
-    expect(kindsFor('accessory').length).toBeGreaterThanOrEqual(30)
+    expect(kindsFor('accessory').length).toBeGreaterThanOrEqual(25)
+    expect(kindsFor('jewelry').length).toBeGreaterThanOrEqual(50)
   })
 
   it('lọc theo giới tính: Nam không thấy váy/cao gót, Nữ không thấy cà vạt', () => {
@@ -66,8 +67,8 @@ describe('đoán kiểu dáng từ tên', () => {
     ['kính cận', 'accessory', 'glasses'],
     ['mũ len', 'accessory', 'beanie'],
     ['mũ lưỡi trai', 'accessory', 'cap'],
-    ['vòng cổ ngọc trai', 'accessory', 'necklace'],
-    ['vòng tay bạc', 'accessory', 'bracelet'],
+    ['vòng cổ ngọc trai', 'jewelry', 'pearl-necklace'],
+    ['vòng tay bạc', 'jewelry', 'bracelet'],
     // kiểu bổ sung
     ['áo thun oversize', 'top', 'tee-oversize'],
     ['áo sơ mi oversize', 'top', 'shirt-oversize'],
@@ -112,8 +113,8 @@ describe('đoán kiểu dáng từ tên', () => {
     ['mũ bảo hiểm', 'accessory', 'helmet'],
     ['khẩu trang', 'accessory', 'mask'],
     ['mũ nồi', 'accessory', 'beret'],
-    ['nhẫn bạc', 'accessory', 'ring'],
-    ['lắc chân', 'accessory', 'anklet'],
+    ['nhẫn bạc', 'jewelry', 'ring'],
+    ['lắc chân', 'jewelry', 'anklet'],
     ['nơ đeo cổ', 'accessory', 'bowtie'],
     ['đồng hồ thông minh', 'accessory', 'smartwatch'],
     ['khăn bandana', 'accessory', 'bandana'],
@@ -121,6 +122,76 @@ describe('đoán kiểu dáng từ tên', () => {
   ]
   it.each(cases)('"%s" (%s) → %s', (name, cat, expected) => {
     expect(guessKind(name, cat)).toBe(expected)
+  })
+
+  const jewelry: Array<[string, ReturnType<typeof guessKind>]> = [
+    ['dây chuyền bạc', 'necklace'],
+    ['dây chuyền mặt đá', 'pendant'],
+    ['dây chuyền mặt trái tim', 'pendant'],
+    ['chuỗi ngọc trai', 'pearl-necklace'],
+    ['dây chuyền thánh giá', 'cross'],
+    ['dây chuyền thẻ bài', 'dogtag'],
+    ['dây chuyền xích cuban', 'cuban-chain'],
+    ['dây chuyền nhiều lớp', 'layered'],
+    ['dây chuyền khắc tên', 'name-necklace'],
+    ['dây chuyền chữ y', 'lariat'],
+    ['vòng cổ bản to', 'statement-necklace'],
+    ['vòng cổ hạt cườm', 'beaded-necklace'],
+    ['kiềng cổ vàng', 'kieng'],
+    ['mặt phật bản mệnh', 'buddha'],
+    ['mặt ngọc bội', 'jade-pendant'],
+    ['choker đen', 'choker'],
+    ['bông tai ngọc trai', 'pearl-earrings'],
+    ['khuyên tai tròn', 'hoop'],
+    ['bông tai nụ', 'stud'],
+    ['khuyên tai nam', 'stud'],
+    ['bông tai dài', 'drop'],
+    ['bông tai tua rua', 'tassel'],
+    ['bông tai chùm', 'chandelier'],
+    ['bông tai kẹp', 'clip-earrings'],
+    ['khuyên ôm tai', 'huggie'],
+    ['ear cuff bạc', 'ear-cuff'],
+    ['khuyên mũi', 'nose-ring'],
+    ['vòng ngọc cẩm thạch', 'jade'],
+    ['vòng trầm hương', 'agarwood'],
+    ['vòng tay phong thủy', 'beaded-bracelet'],
+    ['vòng tay chuỗi hạt', 'beaded-bracelet'],
+    ['vòng charm', 'charm-bracelet'],
+    ['lắc tay đính đá', 'tennis'],
+    ['vòng tay da', 'leather-bracelet'],
+    ['vòng chỉ đỏ', 'string-bracelet'],
+    ['vòng kiềng tay', 'bangle'],
+    ['lắc tay', 'chain-bracelet'],
+    ['lắc chân bạc', 'anklet'],
+    ['nhẫn kim cương', 'solitaire'],
+    ['nhẫn cưới', 'ring'],
+    ['nhẫn đôi', 'couple-ring'],
+    ['nhẫn nam mặt vuông', 'signet'],
+    ['nhẫn hở', 'open-ring'],
+    ['bộ nhẫn xếp chồng', 'ring-stack'],
+    ['vương miện', 'tiara'],
+    ['trâm cài tóc', 'hairpin'],
+    ['kẹp cà vạt', 'tieclip'],
+    ['khuy măng sét', 'cufflinks'],
+    ['trâm cài áo', 'brooch'],
+    ['dây đeo kính', 'glasses-chain'],
+    ['body chain', 'body-chain'],
+    ['bộ trang sức cưới', 'jewelry-set'],
+  ]
+  it.each(jewelry)('trang sức: "%s" → %s', (name, expected) => {
+    expect(guessKind(name, 'jewelry')).toBe(expected)
+  })
+
+  it('tên trang sức tự vào loại Trang sức, kèm kiểu và màu kim loại', () => {
+    expect(parseItem('dây chuyền ngọc trai')).toMatchObject({ category: 'jewelry', kind: 'pearl-necklace' })
+    expect(parseItem('bông tai vàng hồng')).toMatchObject({ category: 'jewelry', kind: 'earrings', color: 'rosegold' })
+    expect(parseItem('lắc tay bạch kim')).toMatchObject({ category: 'jewelry', kind: 'chain-bracelet', color: 'silver' })
+    expect(parseItem('vòng tay đồng thau')).toMatchObject({ category: 'jewelry', color: 'bronze' })
+    expect(parseItem('nhẫn vàng 18k')).toMatchObject({ category: 'jewelry', kind: 'ring', color: 'gold' })
+    expect(parseItem('kẹp cà vạt bạc')).toMatchObject({ category: 'jewelry', kind: 'tieclip' })
+    // vẫn là phụ kiện
+    expect(parseItem('đồng hồ bạc').category).toBe('accessory')
+    expect(parseItem('kẹp tóc ngọc trai').category).toBe('accessory')
   })
 
   it('gõ không dấu vẫn đoán được kiểu', () => {
@@ -221,5 +292,14 @@ describe('phối theo giới tính', () => {
       const outfits = generateOutfits(maleSampleWardrobe(0), { occasion, weather: 'hot', seed: 9, gender: 'male' })
       expect(outfits.length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('phối có trang sức', () => {
+  it('đi tiệc với tủ đồ mẫu nữ: nhiều bộ có trang sức, không bộ nào có quá 1 món trang sức', () => {
+    const outfits = generateOutfits(sampleWardrobe(), { occasion: 'party', weather: 'cool', seed: 7, gender: 'female' })
+    const withJewelry = outfits.filter((o) => o.items.some((i) => i.category === 'jewelry'))
+    expect(withJewelry.length).toBeGreaterThanOrEqual(2)
+    for (const o of outfits) expect(o.items.filter((i) => i.category === 'jewelry').length).toBeLessThanOrEqual(1)
   })
 })

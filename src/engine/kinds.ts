@@ -31,11 +31,19 @@ interface KindDef {
   keys: readonly string[]
   /** Chỉ khớp khi tên cũng chứa một trong các từ này (ví dụ các kiểu chân váy cần chữ "váy"). */
   requires?: readonly string[]
+  /** Bỏ qua kiểu này nếu tên chứa một trong các từ này (ví dụ vòng tay: bỏ qua khi tên có chữ "cổ"). */
+  excludes?: readonly string[]
   styles: readonly Style[]
   season?: Season
 }
 
 const SKIRT = ['váy', 'skirt'] as const
+/** Từ chỉ bông tai / dây chuyền / nhẫn — dùng cho các kiểu trang sức con. */
+const EAR = ['bông tai', 'khuyên tai', 'hoa tai', 'khuyên', 'earring', 'earrings'] as const
+const NECK = ['dây chuyền', 'vòng cổ', 'chuỗi', 'necklace', 'mặt dây', 'dây cổ'] as const
+const RING = ['nhẫn', 'ring'] as const
+/** Tên có các từ này thì không phải vòng tay. */
+const NOT_WRIST = ['cổ', 'dây chuyền', 'necklace', 'mặt dây', 'tai', 'chân', 'nhẫn', 'ring', 'khuyên'] as const
 
 export const KINDS = [
   // ----- Áo (thứ tự = độ ưu tiên khi đoán; kiểu cuối là mặc định)
@@ -190,17 +198,9 @@ export const KINDS = [
   { id: 'umbrella', category: 'accessory', label: 'Ô / dù', gender: 'u', keys: ['ô', 'dù che', 'cây dù', 'umbrella', 'dù'], styles: ['basic'] },
   { id: 'bowtie', category: 'accessory', label: 'Nơ đeo cổ', gender: 'm', keys: ['nơ cổ', 'nơ đeo cổ', 'bow tie', 'bowtie', 'nơ bướm'], styles: ['elegant', 'office'] },
   { id: 'pocketsquare', category: 'accessory', label: 'Khăn cài túi ngực', gender: 'm', keys: ['khăn cài túi', 'khăn túi ngực', 'pocket square', 'khăn cài'], styles: ['elegant', 'office'] },
-  { id: 'cufflinks', category: 'accessory', label: 'Khuy măng sét', gender: 'm', keys: ['măng sét', 'cufflinks', 'khuy cài tay'], styles: ['elegant', 'office'] },
   { id: 'tie', category: 'accessory', label: 'Cà vạt', gender: 'm', keys: ['cà vạt', 'caravat', 'tie'], styles: ['office', 'elegant'] },
   { id: 'suspenders', category: 'accessory', label: 'Dây đeo quần', gender: 'u', keys: ['dây đeo quần', 'suspenders', 'quai đeo quần', 'dây đai đeo'], styles: ['office', 'street'] },
   { id: 'belt', category: 'accessory', label: 'Thắt lưng', gender: 'u', keys: ['thắt lưng', 'dây lưng', 'dây nịt', 'belt'], styles: ['office', 'basic'] },
-  { id: 'choker', category: 'accessory', label: 'Vòng cổ choker', gender: 'f', keys: ['choker'], styles: ['street', 'elegant'] },
-  { id: 'brooch', category: 'accessory', label: 'Cài áo / trâm', gender: 'f', keys: ['cài áo', 'trâm cài', 'ghim cài', 'brooch', 'trâm'], styles: ['elegant'] },
-  { id: 'ring', category: 'accessory', label: 'Nhẫn', gender: 'u', keys: ['nhẫn', 'ring'], styles: ['elegant'] },
-  { id: 'earrings', category: 'accessory', label: 'Bông tai', gender: 'f', keys: ['bông tai', 'khuyên tai', 'hoa tai'], styles: ['elegant', 'cute'] },
-  { id: 'necklace', category: 'accessory', label: 'Dây chuyền', gender: 'u', keys: ['dây chuyền', 'vòng cổ', 'chuỗi', 'mặt dây'], styles: ['elegant'] },
-  { id: 'anklet', category: 'accessory', label: 'Lắc chân', gender: 'f', keys: ['lắc chân', 'vòng chân', 'anklet'], season: 'hot', styles: ['cute', 'elegant'] },
-  { id: 'bracelet', category: 'accessory', label: 'Vòng tay', gender: 'u', keys: ['vòng tay', 'lắc tay', 'lắc', 'vòng'], styles: ['elegant', 'cute'] },
   { id: 'hairband', category: 'accessory', label: 'Băng đô / bờm', gender: 'f', keys: ['băng đô', 'bờm', 'headband', 'cài tóc bản to'], styles: ['cute'] },
   { id: 'scrunchie', category: 'accessory', label: 'Cột tóc / scrunchie', gender: 'f', keys: ['scrunchie', 'cột tóc', 'chun buộc tóc', 'buộc tóc', 'dây buộc tóc'], styles: ['cute', 'basic'] },
   { id: 'hairclip', category: 'accessory', label: 'Kẹp tóc / nơ', gender: 'f', keys: ['kẹp tóc', 'nơ', 'cài tóc', 'kẹp càng cua', 'kẹp'], styles: ['cute'] },
@@ -219,6 +219,69 @@ export const KINDS = [
   { id: 'bucket', category: 'accessory', label: 'Mũ bucket', gender: 'u', keys: ['bucket', 'tai bèo'], styles: ['street', 'cute'], season: 'hot' },
   { id: 'widebrim', category: 'accessory', label: 'Mũ rộng vành', gender: 'u', keys: ['rộng vành', 'vành', 'cói', 'đi biển'], styles: ['elegant', 'cute'], season: 'hot' },
   { id: 'cap', category: 'accessory', label: 'Mũ lưỡi trai', gender: 'u', keys: ['lưỡi trai', 'cap', 'mũ', 'nón'], styles: ['street', 'sport'], season: 'hot' },
+
+  // ----- Trang sức (thứ tự = độ ưu tiên khi đoán; kiểu chung chung để cuối)
+  { id: 'tiara', category: 'jewelry', label: 'Vương miện / tiara', gender: 'f', keys: ['vương miện', 'tiara', 'crown'], styles: ['elegant'] },
+  { id: 'hairpin', category: 'jewelry', label: 'Trâm cài tóc', gender: 'f', keys: ['trâm cài tóc', 'trâm tóc', 'trâm búi', 'cài tóc ngọc'], styles: ['elegant'] },
+  { id: 'tieclip', category: 'jewelry', label: 'Kẹp cà vạt', gender: 'm', keys: ['kẹp cà vạt', 'ghim cà vạt', 'tie clip', 'tie bar'], styles: ['office', 'elegant'] },
+  { id: 'cufflinks', category: 'jewelry', label: 'Khuy măng sét', gender: 'm', keys: ['măng sét', 'cufflinks', 'khuy cài tay'], styles: ['elegant', 'office'] },
+  { id: 'lapelpin', category: 'jewelry', label: 'Ghim cài ve áo', gender: 'm', keys: ['ghim ve', 'cài ve', 've áo', 'lapel', 'huy hiệu'], styles: ['elegant', 'office'] },
+  { id: 'brooch', category: 'jewelry', label: 'Cài áo / trâm', gender: 'f', keys: ['cài áo', 'trâm cài', 'ghim cài', 'brooch', 'trâm'], styles: ['elegant'] },
+  { id: 'glasses-chain', category: 'jewelry', label: 'Dây đeo kính', gender: 'u', keys: ['dây đeo kính', 'dây kính', 'glasses chain', 'mask chain'], styles: ['elegant', 'cute'] },
+  { id: 'body-chain', category: 'jewelry', label: 'Dây xích eo / body chain', gender: 'f', keys: ['body chain', 'xích eo', 'dây eo', 'waist chain', 'xích bụng', 'dây bụng'], season: 'hot', styles: ['street', 'elegant'] },
+  { id: 'nose-ring', category: 'jewelry', label: 'Khuyên mũi', gender: 'u', keys: ['khuyên mũi', 'xỏ mũi', 'nose ring', 'khoen mũi'], styles: ['street'] },
+  { id: 'ear-cuff', category: 'jewelry', label: 'Kẹp vành tai / ear cuff', gender: 'u', keys: ['ear cuff', 'earcuff', 'kẹp vành', 'vành tai', 'ôm vành'], styles: ['street', 'elegant'] },
+  { id: 'anklet', category: 'jewelry', label: 'Lắc chân', gender: 'f', keys: ['lắc chân', 'vòng chân', 'anklet', 'dây chân'], season: 'hot', styles: ['cute', 'elegant'] },
+  { id: 'jewelry-set', category: 'jewelry', label: 'Bộ trang sức', gender: 'f', keys: ['bộ trang sức', 'set trang sức', 'bộ dây chuyền', 'set dây chuyền', 'trang sức cưới'], styles: ['elegant'] },
+  { id: 'jade-pendant', category: 'jewelry', label: 'Mặt ngọc bội', gender: 'u', keys: ['ngọc bội', 'mặt ngọc', 'mặt cẩm thạch', 'mặt phong thuỷ', 'mặt phong thủy', 'đồng điếu'], styles: ['elegant', 'basic'] },
+  { id: 'buddha', category: 'jewelry', label: 'Mặt Phật / hộ mệnh', gender: 'u', keys: ['mặt phật', 'phật bản mệnh', 'bản mệnh', 'hộ mệnh', 'bình an', 'quan âm', 'di lặc'], styles: ['basic', 'elegant'] },
+  // Bông tai
+  { id: 'clip-earrings', category: 'jewelry', label: 'Bông tai kẹp (không xỏ)', gender: 'f', keys: ['bông tai kẹp', 'khuyên tai kẹp', 'hoa tai kẹp', 'kẹp tai', 'không xỏ', 'clip on'], styles: ['elegant', 'cute'] },
+  { id: 'pearl-earrings', category: 'jewelry', label: 'Bông tai ngọc trai', gender: 'f', keys: ['ngọc trai', 'pearl', 'trai'], requires: EAR, styles: ['elegant', 'office'] },
+  { id: 'chandelier', category: 'jewelry', label: 'Bông tai chùm', gender: 'f', keys: ['chùm', 'chandelier', 'dạ tiệc', 'đính chùm'], requires: EAR, styles: ['elegant'] },
+  { id: 'tassel', category: 'jewelry', label: 'Bông tai tua rua', gender: 'f', keys: ['tua rua', 'tua', 'tassel', 'tòn ten'], requires: EAR, styles: ['cute', 'elegant'] },
+  { id: 'drop', category: 'jewelry', label: 'Bông tai dài / rủ', gender: 'f', keys: ['dài', 'rủ', 'thả', 'drop', 'dangle', 'lủng lẳng', 'giọt nước'], requires: EAR, styles: ['elegant'] },
+  { id: 'huggie', category: 'jewelry', label: 'Khuyên ôm tai / huggie', gender: 'u', keys: ['huggie', 'ôm tai', 'ôm sát', 'khoen nhỏ', 'tròn nhỏ'], requires: EAR, styles: ['basic', 'street'] },
+  { id: 'hoop', category: 'jewelry', label: 'Khuyên tròn / hoop', gender: 'f', keys: ['tròn', 'hoop', 'khoen', 'vòng tròn', 'bản to'], requires: EAR, styles: ['street', 'elegant'] },
+  { id: 'stud', category: 'jewelry', label: 'Bông tai nụ / đinh tán', gender: 'u', keys: ['nụ', 'stud', 'đinh', 'hột', 'hạt', 'nam', 'kim cương', 'đá'], requires: EAR, styles: ['basic', 'office'] },
+  // Vòng tay
+  { id: 'jade', category: 'jewelry', label: 'Vòng ngọc / cẩm thạch', gender: 'f', keys: ['vòng ngọc', 'cẩm thạch', 'ngọc bích', 'jade', 'phỉ thuý', 'phỉ thúy'], excludes: NOT_WRIST, styles: ['elegant'] },
+  { id: 'agarwood', category: 'jewelry', label: 'Vòng trầm hương', gender: 'u', keys: ['trầm hương', 'vòng trầm', 'gỗ trầm', 'vòng gỗ', 'gỗ sưa'], excludes: NOT_WRIST, styles: ['basic', 'elegant'] },
+  { id: 'beaded-bracelet', category: 'jewelry', label: 'Vòng đá / chuỗi hạt', gender: 'u', keys: ['phong thuỷ', 'phong thủy', 'mã não', 'thạch anh', 'vòng đá', 'đá năng lượng', 'vòng hạt', 'chuỗi hạt', 'hạt cườm tay', 'beaded'], excludes: NOT_WRIST, styles: ['basic', 'street'] },
+  { id: 'charm-bracelet', category: 'jewelry', label: 'Vòng charm', gender: 'f', keys: ['charm', 'pandora', 'vòng charm'], excludes: NOT_WRIST, styles: ['cute', 'elegant'] },
+  { id: 'tennis', category: 'jewelry', label: 'Lắc tay đính đá / tennis', gender: 'f', keys: ['tennis', 'đính đá', 'kim cương', 'lắc đá', 'full đá'], excludes: NOT_WRIST, styles: ['elegant'] },
+  { id: 'leather-bracelet', category: 'jewelry', label: 'Vòng tay da', gender: 'm', keys: ['vòng da', 'vòng tay da', 'lắc da', 'da bện', 'dây da'], excludes: NOT_WRIST, styles: ['street', 'basic'] },
+  { id: 'string-bracelet', category: 'jewelry', label: 'Vòng chỉ đỏ / dây bện', gender: 'u', keys: ['chỉ đỏ', 'dây bện', 'vòng chỉ', 'vòng tết', 'dây tết', 'handmade', 'vòng dây'], excludes: NOT_WRIST, styles: ['cute', 'street'] },
+  { id: 'cuff', category: 'jewelry', label: 'Vòng tay hở / cuff', gender: 'u', keys: ['cuff', 'vòng hở', 'vòng tay hở', 'kiềng hở'], excludes: NOT_WRIST, styles: ['street', 'elegant'] },
+  { id: 'bangle', category: 'jewelry', label: 'Vòng kiềng tay / bangle', gender: 'f', keys: ['bangle', 'vòng cứng', 'kiềng tay', 'vòng kiềng tay', 'vòng ximen', 'vòng xi men', 'vòng bản to', 'vòng tay bản to'], excludes: NOT_WRIST, styles: ['elegant', 'street'] },
+  // Dây chuyền
+  { id: 'pearl-necklace', category: 'jewelry', label: 'Chuỗi ngọc trai', gender: 'f', keys: ['ngọc trai', 'pearl', 'trai'], requires: NECK, styles: ['elegant', 'office'] },
+  { id: 'cross', category: 'jewelry', label: 'Dây chuyền thánh giá', gender: 'u', keys: ['thánh giá', 'cross', 'chữ thập'], styles: ['basic', 'street'] },
+  { id: 'dogtag', category: 'jewelry', label: 'Dây chuyền thẻ bài', gender: 'm', keys: ['thẻ bài', 'dog tag', 'dogtag', 'quân đội'], styles: ['street'] },
+  { id: 'locket', category: 'jewelry', label: 'Mặt hộp ảnh / locket', gender: 'f', keys: ['locket', 'hộp ảnh', 'mặt hộp', 'mở được'], styles: ['cute', 'elegant'] },
+  { id: 'lariat', category: 'jewelry', label: 'Dây chuyền chữ Y', gender: 'f', keys: ['chữ y', 'lariat', 'dáng y', 'hình y'], requires: NECK, styles: ['elegant'] },
+  { id: 'name-necklace', category: 'jewelry', label: 'Dây chuyền tên / chữ cái', gender: 'f', keys: ['khắc tên', 'chữ cái', 'tên', 'initial', 'chữ', 'khắc chữ'], requires: NECK, styles: ['cute', 'basic'] },
+  { id: 'layered', category: 'jewelry', label: 'Dây chuyền nhiều lớp', gender: 'u', keys: ['nhiều lớp', 'layer', 'layering', 'hai lớp', '2 lớp', 'ba lớp', '3 lớp', 'nhiều tầng'], requires: NECK, styles: ['street', 'elegant'] },
+  { id: 'cuban-chain', category: 'jewelry', label: 'Dây chuyền xích to / cuban', gender: 'm', keys: ['cuban', 'xích', 'xích to', 'chain', 'mắt xích'], requires: NECK, styles: ['street'] },
+  { id: 'kieng', category: 'jewelry', label: 'Kiềng cổ', gender: 'f', keys: ['kiềng cổ', 'kiềng', 'vòng kiềng cổ'], styles: ['elegant'] },
+  { id: 'statement-necklace', category: 'jewelry', label: 'Vòng cổ bản to', gender: 'f', keys: ['bản to', 'statement', 'vòng cổ to', 'yếm cổ', 'đá to', 'bản lớn'], requires: NECK, styles: ['elegant'] },
+  { id: 'beaded-necklace', category: 'jewelry', label: 'Vòng cổ hạt cườm', gender: 'f', keys: ['hạt cườm', 'cườm', 'hạt', 'beaded', 'chuỗi hạt'], requires: NECK, styles: ['cute', 'street'] },
+  { id: 'pendant', category: 'jewelry', label: 'Dây chuyền mặt đá', gender: 'u', keys: ['mặt đá', 'pendant', 'mặt', 'đính đá', 'kim cương', 'trái tim', 'hình tim', 'cỏ bốn lá'], requires: NECK, styles: ['elegant', 'basic'] },
+  { id: 'choker', category: 'jewelry', label: 'Vòng cổ choker', gender: 'f', keys: ['choker', 'vòng cổ sát', 'sát cổ'], styles: ['street', 'elegant'] },
+  // Nhẫn
+  { id: 'solitaire', category: 'jewelry', label: 'Nhẫn đính đá / kim cương', gender: 'f', keys: ['đính đá', 'kim cương', 'solitaire', 'đá chủ', 'nhẫn đá', 'đá', 'cầu hôn', 'đính hôn'], requires: RING, styles: ['elegant'] },
+  { id: 'ring-stack', category: 'jewelry', label: 'Nhẫn xếp chồng / bộ nhẫn', gender: 'f', keys: ['xếp chồng', 'bộ nhẫn', 'set nhẫn', 'nhiều nhẫn', 'stack', 'đeo nhiều'], styles: ['street', 'cute'] },
+  { id: 'signet', category: 'jewelry', label: 'Nhẫn mặt vuông / signet', gender: 'm', keys: ['signet', 'mặt vuông', 'nhẫn nam', 'mặt ấn', 'mặt chữ', 'mặt dẹt'], requires: RING, styles: ['elegant', 'street'] },
+  { id: 'couple-ring', category: 'jewelry', label: 'Nhẫn đôi / nhẫn cặp', gender: 'u', keys: ['nhẫn đôi', 'nhẫn cặp', 'couple', 'cặp đôi'], styles: ['cute', 'basic'] },
+  { id: 'statement-ring', category: 'jewelry', label: 'Nhẫn bản to / đá lớn', gender: 'u', keys: ['bản to', 'nhẫn to', 'cocktail', 'bản lớn', 'đá lớn', 'mặt to'], requires: RING, styles: ['elegant', 'street'] },
+  { id: 'open-ring', category: 'jewelry', label: 'Nhẫn hở / chỉnh size', gender: 'f', keys: ['hở', 'mở', 'chỉnh size', 'điều chỉnh', 'free size', 'nhẫn hở'], requires: RING, styles: ['cute', 'basic'] },
+  { id: 'midi-ring', category: 'jewelry', label: 'Nhẫn mảnh / đốt ngón', gender: 'f', keys: ['midi', 'đốt ngón', 'đốt tay', 'mảnh', 'nhỏ xinh'], requires: RING, styles: ['cute', 'elegant'] },
+  // Kiểu chung (đứng cuối để các kiểu cụ thể ở trên được ưu tiên)
+  { id: 'earrings', category: 'jewelry', label: 'Bông tai', gender: 'f', keys: EAR, styles: ['elegant', 'cute'] },
+  { id: 'ring', category: 'jewelry', label: 'Nhẫn trơn / nhẫn cưới', gender: 'u', keys: ['nhẫn', 'ring', 'nhẫn trơn', 'nhẫn cưới'], styles: ['elegant', 'basic'] },
+  { id: 'necklace', category: 'jewelry', label: 'Dây chuyền mảnh', gender: 'u', keys: NECK, styles: ['elegant', 'basic'] },
+  { id: 'chain-bracelet', category: 'jewelry', label: 'Lắc tay mảnh', gender: 'u', keys: ['lắc tay', 'lắc', 'lắc mảnh', 'lắc xích', 'dây tay'], excludes: ['chân'], styles: ['elegant', 'basic'] },
+  { id: 'bracelet', category: 'jewelry', label: 'Vòng tay', gender: 'u', keys: ['vòng tay', 'vòng', 'bracelet', 'đeo tay'], styles: ['elegant', 'cute'] },
 ] as const satisfies readonly KindDef[]
 
 export type KindId = (typeof KINDS)[number]['id']
@@ -234,7 +297,8 @@ export const DEFAULT_KIND: Record<Category, KindId> = {
   dress: 'dress-a',
   shoes: 'sneaker',
   bag: 'tote',
-  accessory: 'necklace',
+  accessory: 'sunglasses',
+  jewelry: 'necklace',
 }
 
 export const isKindId = (v: unknown): v is KindId => typeof v === 'string' && KIND_MAP.has(v)
@@ -248,7 +312,8 @@ const POPULAR: Record<Category, KindId[]> = {
   dress: ['dress-a', 'dress-maxi', 'dress-slip', 'dress-mini', 'dress-bodycon', 'dress-shirt', 'babydoll', 'aodai', 'jumpsuit', 'dress-wrap', 'dress-tiered', 'overall'],
   shoes: ['sneaker', 'loafer', 'heel', 'sandal', 'slides', 'ankle-boot', 'oxford', 'flats', 'running', 'platform', 'hightop', 'flipflop'],
   bag: ['tote', 'crossbody', 'backpack', 'handbag', 'shoulder', 'clutch', 'mini', 'bucket-bag', 'beltbag', 'wallet', 'basket', 'briefcase'],
-  accessory: ['sunglasses', 'cap', 'watch', 'belt', 'necklace', 'earrings', 'bracelet', 'ring', 'glasses', 'scarf', 'hairclip', 'bucket'],
+  accessory: ['sunglasses', 'cap', 'watch', 'belt', 'glasses', 'scarf', 'hairclip', 'bucket', 'tie', 'beanie', 'smartwatch', 'scrunchie'],
+  jewelry: ['necklace', 'earrings', 'bracelet', 'ring', 'stud', 'hoop', 'pendant', 'pearl-necklace', 'chain-bracelet', 'pearl-earrings', 'bangle', 'choker'],
 }
 
 /** Danh sách kiểu của một loại: phổ biến trước; với giới tính Nam/Nữ, kiểu hợp giới tính đó đứng trước. */
@@ -274,6 +339,7 @@ const compiled = KINDS.map((k) => ({
   kind: k,
   test: makeContains([...k.keys]),
   requires: 'requires' in k && k.requires ? makeContains([...k.requires]) : null,
+  excludes: 'excludes' in k && k.excludes ? makeContains([...k.excludes]) : null,
 }))
 
 /** Đoán kiểu dáng từ tên (đã biết loại). */
@@ -282,6 +348,7 @@ export function guessKind(name: string, category: Category): KindId {
   for (const c of compiled) {
     if (c.kind.category !== category) continue
     if (c.requires && !c.requires(tokens)) continue
+    if (c.excludes && c.excludes(tokens)) continue
     if (c.test(tokens)) return c.kind.id
   }
   return DEFAULT_KIND[category]

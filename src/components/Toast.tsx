@@ -46,13 +46,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            className="animate-toast-in pointer-events-auto flex max-w-md items-center gap-3 rounded-3xl border border-white/10 bg-[#1c1525]/92 py-2 pr-2 pl-5 text-[15px] text-white shadow-xl shadow-fuchsia-950/25 backdrop-blur-xl dark:bg-white/92 dark:text-ink"
+            className="animate-toast-in pointer-events-auto flex max-w-md items-center gap-3 rounded-3xl border border-white/10 bg-ink/92 py-2 pr-2 pl-5 text-[15px] text-white shadow-xl shadow-accent-950/25 backdrop-blur-xl dark:bg-white/92 dark:text-ink"
           >
             <span className="py-1.5">{toast.message}</span>
             {toast.action && (
               <button
                 type="button"
-                className="min-h-10 rounded-full px-4 font-semibold text-fuchsia-300 hover:bg-white/10 dark:text-fuchsia-700 dark:hover:bg-black/5"
+                className="min-h-10 rounded-full px-4 font-semibold text-accent-300 hover:bg-white/10 dark:text-accent-700 dark:hover:bg-black/5"
                 onClick={() => {
                   toast.action?.run()
                   setToast(null)

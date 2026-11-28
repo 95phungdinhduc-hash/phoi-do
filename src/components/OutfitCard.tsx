@@ -18,13 +18,13 @@ function ScoreRing({ score }: { score: number }) {
   const c = 2 * Math.PI * r
   return (
     <div className="flex flex-col items-center" aria-label={`${score} điểm, ${scoreLabel(score)}`}>
-      <div className="relative size-[60px] rounded-full bg-white/85 shadow-md shadow-fuchsia-900/10 backdrop-blur dark:bg-black/45">
+      <div className="relative size-[60px] rounded-full bg-white/85 shadow-md shadow-accent-900/10 backdrop-blur dark:bg-black/45">
         <svg viewBox="0 0 50 50" className="absolute inset-0 -rotate-90" aria-hidden="true">
           <defs>
             <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#7c3aed" />
-              <stop offset="0.55" stopColor="#c026d3" />
-              <stop offset="1" stopColor="#f43f5e" />
+              <stop offset="0" style={{ stopColor: 'var(--brand-1)' }} />
+              <stop offset="0.55" style={{ stopColor: 'var(--brand-2)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--brand-3)' }} />
             </linearGradient>
           </defs>
           <circle cx="25" cy="25" r={r} fill="none" stroke="currentColor" strokeWidth="4" className="text-ink/8 dark:text-white/12" />
@@ -48,7 +48,7 @@ function ScoreRing({ score }: { score: number }) {
   )
 }
 
-/** Phối cảnh bộ đồ: áo (và áo khoác phía sau), quần hoặc váy, một đôi giày; túi và phụ kiện hai bên. */
+/** Phối cảnh bộ đồ: áo (và áo khoác phía sau), quần hoặc váy, một đôi giày; túi, trang sức và phụ kiện hai bên. */
 function OutfitFigure({ items }: { items: SavedItem[] }) {
   const by = (c: Category) => items.find((i) => i.category === c)
   const top = by('top')
@@ -58,6 +58,7 @@ function OutfitFigure({ items }: { items: SavedItem[] }) {
   const shoes = by('shoes')
   const bag = by('bag')
   const acc = by('accessory')
+  const jewel = by('jewelry')
   const g = (it: SavedItem, className: string, flip?: boolean) => (
     <Garment category={it.category} color={it.color} name={it.name} kind={it.kind} pattern={it.pattern} className={className} flip={flip} />
   )
@@ -67,6 +68,11 @@ function OutfitFigure({ items }: { items: SavedItem[] }) {
       {acc && (
         <div className="animate-float absolute top-8 left-3" style={{ '--tilt': '-10deg' } as CSSProperties}>
           {g(acc, 'size-[58px] drop-shadow-md')}
+        </div>
+      )}
+      {jewel && (
+        <div className="animate-float absolute bottom-[68px] left-5" style={{ '--tilt': '8deg', animationDelay: '-1.2s' } as CSSProperties}>
+          {g(jewel, 'size-[50px] drop-shadow-md')}
         </div>
       )}
       {bag && (
@@ -131,7 +137,7 @@ export function OutfitCard({
 
   return (
     <article className={cx(card, 'animate-rise overflow-hidden')} style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}>
-      <div className="relative bg-mist dark:bg-[#1a1422]" style={backdrop(items)}>
+      <div className="relative bg-mist dark:bg-dusk" style={backdrop(items)}>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(transparent_55%,rgb(255_255_255/0.5))] dark:bg-[radial-gradient(transparent_50%,rgb(13_10_18/0.55))]" />
         {tag && (
           <span className="absolute top-3.5 left-3.5 z-10 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-ink/80 shadow-sm backdrop-blur dark:bg-black/40 dark:text-zinc-200">
@@ -162,8 +168,8 @@ export function OutfitCard({
           ))}
         </ul>
 
-        <p className="mt-3.5 flex gap-2.5 rounded-2xl bg-linear-to-br from-violet-500/[0.07] via-fuchsia-500/[0.06] to-rose-500/[0.07] px-3.5 py-3 text-[14.5px] leading-relaxed text-ink/80 dark:from-violet-400/10 dark:via-fuchsia-400/8 dark:to-rose-400/10 dark:text-zinc-300">
-          <IconSparkles className="mt-0.5 size-4 shrink-0 text-fuchsia-600 dark:text-fuchsia-300" />
+        <p className="mt-3.5 flex gap-2.5 rounded-2xl bg-linear-to-br from-accent-500/[0.08] via-accent-400/[0.05] to-accent-300/[0.1] px-3.5 py-3 text-[14.5px] leading-relaxed text-ink/80 dark:from-accent-400/10 dark:via-accent-400/6 dark:to-accent-300/10 dark:text-zinc-300">
+          <IconSparkles className="mt-0.5 size-4 shrink-0 text-accent-600 dark:text-accent-300" />
           <span>{explanation}</span>
         </p>
 

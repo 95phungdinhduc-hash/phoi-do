@@ -3,7 +3,7 @@
  *
  * Ý tưởng chính:
  *  - Màu trung tính (trắng, kem, be, camel, nâu, xám, đen, navy, xanh jean…) và màu ánh kim
- *    (bạc, vàng gold) hợp với mọi màu.
+ *    (bạc, vàng gold, vàng hồng, đồng) hợp với mọi màu.
  *  - Một bộ đẹp nhất khi có 0–1 màu nổi; 2 màu nổi chỉ ổn nếu chúng hợp nhau
  *    (tương đồng = gần nhau trên bánh xe màu, hoặc tương phản bổ trợ = đối diện nhau),
  *    hoặc cùng một "tông" (cùng pastel, cùng tông đất, cùng màu trầm).
@@ -31,6 +31,8 @@ export const COLOR_IDS = [
   // Ánh kim
   'silver',
   'gold',
+  'rosegold',
+  'bronze',
   // Đỏ & hồng
   'red',
   'burgundy',
@@ -130,6 +132,8 @@ export const COLORS: Record<ColorId, ColorInfo> = {
   lightdenim: n('lightdenim', 'jean nhạt', '#8FAFD6'),
   silver: m('silver', 'bạc', '#C0C4CC'),
   gold: m('gold', 'vàng gold', '#D4AF37'),
+  rosegold: m('rosegold', 'vàng hồng', '#D29A8C'),
+  bronze: m('bronze', 'đồng', '#B07840'),
   red: a('red', 'đỏ', '#D92D2D', 0, 'bright'),
   burgundy: a('burgundy', 'đỏ đô', '#7A1E30', 348, 'deep'),
   coral: a('coral', 'san hô', '#FF7F6E', 8, 'bright'),
@@ -162,7 +166,7 @@ export const COLORS: Record<ColorId, ColorInfo> = {
 /** Nhóm màu để hiển thị bảng chọn màu. */
 export const COLOR_GROUPS: Array<{ label: string; ids: ColorId[] }> = [
   { label: 'Trung tính', ids: ['white', 'cream', 'beige', 'khaki', 'camel', 'taupe', 'brown', 'chocolate', 'lightgray', 'gray', 'charcoal', 'black', 'navy', 'denim', 'lightdenim'] },
-  { label: 'Ánh kim', ids: ['silver', 'gold'] },
+  { label: 'Ánh kim', ids: ['silver', 'gold', 'rosegold', 'bronze'] },
   { label: 'Đỏ & hồng', ids: ['red', 'burgundy', 'coral', 'blush', 'pink', 'fuchsia', 'dustyrose'] },
   { label: 'Cam & vàng', ids: ['orange', 'rust', 'peach', 'yellow', 'mustard', 'butter'] },
   { label: 'Xanh lá', ids: ['lime', 'green', 'mint', 'sage', 'olive', 'emerald'] },
@@ -266,10 +270,23 @@ const CLASSIC_PAIRS: Record<string, string> = {
   [pairKey('dustyrose', 'cream')]: 'Hồng đất – kem dịu dàng kiểu vintage',
   [pairKey('peach', 'white')]: 'Cam đào – trắng tươi tắn, ngọt ngào',
   [pairKey('butter', 'white')]: 'Vàng bơ – trắng sáng sủa, nhẹ nhàng',
+  [pairKey('blush', 'rosegold')]: 'Hồng phấn – vàng hồng ngọt ngào, nữ tính',
+  [pairKey('white', 'rosegold')]: 'Trắng – vàng hồng nhẹ nhàng, tinh tế',
+  [pairKey('black', 'rosegold')]: 'Đen – vàng hồng sang mà mềm mại',
+  [pairKey('olive', 'bronze')]: 'Xanh rêu – ánh đồng mộc mạc',
+  [pairKey('cream', 'bronze')]: 'Kem – ánh đồng ấm áp, cổ điển',
+  [pairKey('navy', 'gold')]: 'Navy – vàng gold lịch lãm',
 }
 
 /** Cặp trung tính nên tránh đặt cạnh nhau (trừ nhẹ). */
-const NEUTRAL_SOFT_CLASH = new Set([pairKey('black', 'navy'), pairKey('black', 'brown'), pairKey('gold', 'silver'), pairKey('black', 'chocolate')])
+const NEUTRAL_SOFT_CLASH = new Set([
+  pairKey('black', 'navy'),
+  pairKey('black', 'brown'),
+  pairKey('gold', 'silver'),
+  pairKey('rosegold', 'silver'),
+  pairKey('bronze', 'silver'),
+  pairKey('black', 'chocolate'),
+])
 
 export function classicPhrase(a: ColorId, b: ColorId): string | undefined {
   return a === b ? undefined : CLASSIC_PAIRS[pairKey(a, b)]

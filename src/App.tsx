@@ -16,6 +16,7 @@ import {
   saveItems,
   savePrefs,
 } from './lib/storage'
+import { applyTheme, THEME_NAME } from './lib/theme'
 import type { FavoriteOutfit, Prefs } from './lib/types'
 import { AboutPage } from './pages/AboutPage'
 import { FavoritesPage } from './pages/FavoritesPage'
@@ -54,6 +55,9 @@ export default function App() {
   const [genderSheet, setGenderSheet] = useState<'welcome' | 'change' | null>(() => (loadPrefs().gender ? null : 'welcome'))
   const warnedStorage = useRef(false)
   const gender: Gender = prefs.gender ?? 'all'
+
+  // Màu giao diện theo lựa chọn: Nữ = hồng, Nam = xanh dương, Tất cả = tím hồng.
+  useEffect(() => applyTheme(prefs.gender), [prefs.gender])
 
   // ----- Điều hướng bằng hash (#/tu-do …) để nút Back của điện thoại hoạt động
   useEffect(() => {
@@ -168,7 +172,7 @@ export default function App() {
     const wasWelcome = genderSheet === 'welcome'
     setGenderSheet(null)
     changePrefs({ ...prefs, gender: g })
-    notify(`${wasWelcome ? 'Đã chọn phối đồ cho' : 'Phối đồ cho'}: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]} ${GENDER_EMOJI[g]}`.trim())
+    notify(`${wasWelcome ? 'Đã chọn phối đồ cho' : 'Phối đồ cho'}: ${g === 'all' ? 'cả nam & nữ' : GENDER_LABEL[g]} · giao diện ${THEME_NAME[g].toLowerCase()}`)
   }
 
   // ----- Yêu thích & chia sẻ
@@ -241,7 +245,7 @@ export default function App() {
             </>
           ) : (
             <a href="#/phoi-do" className="flex min-w-0 flex-1 items-center gap-2.5" aria-label="Phối Đồ — trang phối đồ">
-              <img src="/favicon.svg" alt="" className="size-9 rounded-[11px] shadow-md shadow-fuchsia-700/25" width={36} height={36} />
+              <img src="/favicon.svg" alt="" className="size-9 rounded-[11px] shadow-md shadow-accent-700/25" width={36} height={36} />
               <Wordmark className="text-[24px] leading-none" />
             </a>
           )}
@@ -250,7 +254,7 @@ export default function App() {
               type="button"
               onClick={() => setGenderSheet('change')}
               aria-label={`Phối đồ cho: ${gender === 'all' ? 'cả nam và nữ' : GENDER_LABEL[gender]}. Bấm để đổi`}
-              className="flex min-h-9 items-center gap-1 rounded-full border border-ink/10 bg-white/70 px-3 text-[13px] font-semibold text-ink/75 shadow-sm transition active:scale-95 dark:border-white/10 dark:bg-white/8 dark:text-zinc-200"
+              className="flex min-h-9 items-center gap-1 rounded-full border border-accent-500/25 bg-accent-500/10 px-3 text-[13px] font-semibold text-accent-800 shadow-sm transition active:scale-95 dark:border-accent-400/25 dark:bg-accent-400/12 dark:text-accent-200"
             >
               {GENDER_EMOJI[gender] && <span aria-hidden="true">{GENDER_EMOJI[gender]}</span>}
               {gender === 'all' ? 'Tất cả' : GENDER_LABEL[gender]}
@@ -333,7 +337,7 @@ export default function App() {
       )}
 
       <nav aria-label="Điều hướng chính" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(10px+env(safe-area-inset-bottom))]">
-        <div className="pointer-events-auto mx-auto grid h-[68px] max-w-md grid-cols-3 items-center rounded-[26px] border border-ink/8 bg-white/80 shadow-xl shadow-fuchsia-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#1a1422]/85 dark:shadow-black/40">
+        <div className="pointer-events-auto mx-auto grid h-[68px] max-w-md grid-cols-3 items-center rounded-[26px] border border-ink/8 bg-white/80 shadow-xl shadow-accent-950/10 backdrop-blur-xl dark:border-white/10 dark:bg-dusk/85 dark:shadow-black/40">
           <NavTab href="#/tu-do" active={route === 'tu-do'} label="Tủ đồ" badge={items.length || undefined}>
             <IconHanger className="size-6" />
           </NavTab>
@@ -344,8 +348,8 @@ export default function App() {
           >
             <span
               className={cx(
-                'bg-brand flex size-[60px] items-center justify-center rounded-full text-white shadow-lg shadow-fuchsia-600/40 ring-[5px] ring-paper transition duration-200 group-active:scale-95 dark:ring-night',
-                route === 'phoi-do' && 'shadow-fuchsia-500/60',
+                'bg-brand flex size-[60px] items-center justify-center rounded-full text-white shadow-lg shadow-accent-600/40 ring-[5px] ring-paper transition duration-200 group-active:scale-95 dark:ring-night',
+                route === 'phoi-do' && 'shadow-accent-500/60',
               )}
             >
               <IconSparkles className="size-7" />
@@ -380,19 +384,19 @@ function NavTab({
       aria-current={active ? 'page' : undefined}
       className={cx(
         'flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors',
-        active ? 'text-fuchsia-700 dark:text-fuchsia-300' : 'text-ink/50 hover:text-ink/80 dark:text-zinc-400 dark:hover:text-zinc-200',
+        active ? 'text-accent-700 dark:text-accent-300' : 'text-ink/50 hover:text-ink/80 dark:text-zinc-400 dark:hover:text-zinc-200',
       )}
     >
       <span className="relative flex h-8 w-12 items-center justify-center">
         {children}
         {badge !== undefined && (
-          <span className="absolute -top-0.5 right-0 min-w-[18px] rounded-full bg-ink px-1 text-center text-[10px] leading-[18px] font-bold text-white tabular-nums ring-2 ring-white dark:bg-white dark:text-ink dark:ring-[#1a1422]">
+          <span className="absolute -top-0.5 right-0 min-w-[18px] rounded-full bg-ink px-1 text-center text-[10px] leading-[18px] font-bold text-white tabular-nums ring-2 ring-white dark:bg-white dark:text-ink dark:ring-dusk">
             {badge > 99 ? '99+' : badge}
           </span>
         )}
       </span>
       {label}
-      <span className={cx('h-1 w-1 rounded-full transition', active ? 'bg-fuchsia-600 dark:bg-fuchsia-300' : 'bg-transparent')} aria-hidden="true" />
+      <span className={cx('h-1 w-1 rounded-full transition', active ? 'bg-accent-600 dark:bg-accent-300' : 'bg-transparent')} aria-hidden="true" />
     </a>
   )
 }

@@ -2,7 +2,7 @@
  * Sinh các bộ đồ từ tủ đồ theo dịp + thời tiết.
  *
  * 1. Tạo "nền" của bộ: mọi cặp (Áo + Quần) và từng Váy/Đầm.
- * 2. Với mỗi nền: chọn Giày, Áo khoác (khi mát/lạnh), Túi, Phụ kiện — lấy món
+ * 2. Với mỗi nền: chọn Giày, Áo khoác (khi mát/lạnh), Túi, Trang sức, Phụ kiện — lấy món
  *    điểm cao nhưng có chút ngẫu nhiên để mỗi lần "Phối lại" ra bộ khác.
  * 3. Chấm điểm tất cả, rồi chọn lần lượt từng bộ: ưu tiên điểm cao nhưng trừ điểm
  *    nếu dùng lại món đã có trong các bộ trước → danh sách đa dạng.
@@ -106,6 +106,9 @@ export function generateOutfits(allItems: WardrobeItem[], request: MixRequest): 
   const shoes = candidates(items, 'shoes', weather)
   const bags = candidates(items, 'bag', weather)
   const accessories = candidates(items, 'accessory', weather)
+  const jewelry = candidates(items, 'jewelry', weather)
+  // Đi tiệc, hẹn hò thì hay đeo trang sức hơn.
+  const jewelryChance = occasion === 'party' || occasion === 'date' ? 0.85 : occasion === 'sport' ? 0.25 : 0.55
   const outers =
     weather === 'hot' ? [] : items.filter((i) => i.category === 'outerwear' && seasonFit(i, weather) > 0)
 
@@ -140,6 +143,10 @@ export function generateOutfits(allItems: WardrobeItem[], request: MixRequest): 
           const choice = pick(rank(parts, 'bag', bags))
           if (choice.total >= total(parts) - 1) parts = { ...parts, bag: choice.item }
         }
+        if (jewelry.length && rng() < jewelryChance) {
+          const choice = pick(rank(parts, 'jewelry', jewelry))
+          if (choice.total >= total(parts) - 1) parts = { ...parts, jewelry: choice.item }
+        }
         if (accessories.length && rng() < 0.6) {
           const choice = pick(rank(parts, 'accessory', accessories))
           if (choice.total >= total(parts) - 1) parts = { ...parts, accessory: choice.item }
@@ -171,7 +178,7 @@ export function generateOutfits(allItems: WardrobeItem[], request: MixRequest): 
       let value = cand.noisy - (baseUsage.get(cand.baseKey) ?? 0) * 12
       for (const [key, item] of Object.entries(cand.parts) as [keyof OutfitParts, WardrobeItem][]) {
         const used = usage.get(item.id) ?? 0
-        value -= used * (key === 'bag' || key === 'accessory' ? 2 : 7)
+        value -= used * (key === 'bag' || key === 'accessory' || key === 'jewelry' ? 2 : 7)
       }
       if (value > bestValue) {
         bestValue = value

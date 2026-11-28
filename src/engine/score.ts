@@ -33,15 +33,15 @@ export function seasonFit(item: WardrobeItem, weather: Weather): number {
 }
 
 /** Thứ tự hiển thị các món trong thẻ bộ đồ. */
-export const DISPLAY_ORDER = ['outerwear', 'top', 'bottom', 'dress', 'shoes', 'bag', 'accessory'] as const
+export const DISPLAY_ORDER = ['outerwear', 'top', 'bottom', 'dress', 'shoes', 'bag', 'jewelry', 'accessory'] as const
 /** Thứ tự "quan trọng" khi xét màu: món chính trước, phụ kiện sau. */
-export const COLOR_ORDER = ['top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'accessory'] as const
+export const COLOR_ORDER = ['top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'accessory', 'jewelry'] as const
 
 export function partsToItems(parts: OutfitParts): WardrobeItem[] {
   return DISPLAY_ORDER.map((k) => parts[k]).filter((x): x is WardrobeItem => !!x)
 }
 
-const isExtra = (key: keyof OutfitParts) => key === 'bag' || key === 'accessory'
+const isExtra = (key: keyof OutfitParts) => key === 'bag' || key === 'accessory' || key === 'jewelry'
 
 /**
  * Luật hoạ tiết: một món có hoạ tiết làm điểm nhấn là đẹp; từ hai món trở lên dễ rối mắt.

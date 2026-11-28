@@ -5,8 +5,8 @@ import { IconCheck } from './Icons'
 
 /** Lớp CSS cho các kiểu nút. Mọi nút cao tối thiểu 44px để dễ bấm trên điện thoại. */
 export const btn = {
-  base: 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 text-[15px] font-semibold transition duration-200 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-500',
-  primary: 'bg-brand text-white shadow-lg shadow-fuchsia-600/25 hover:brightness-110 dark:shadow-fuchsia-900/40',
+  base: 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 text-[15px] font-semibold transition duration-200 active:scale-[.97] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+  primary: 'bg-brand text-white shadow-lg shadow-accent-600/25 hover:brightness-110 dark:shadow-accent-900/40',
   secondary:
     'border border-ink/10 bg-white/90 text-ink shadow-sm shadow-ink/5 hover:bg-white dark:border-white/12 dark:bg-white/8 dark:text-zinc-100 dark:shadow-none dark:hover:bg-white/12',
   ghost: 'text-ink/80 hover:bg-ink/5 dark:text-zinc-200 dark:hover:bg-white/8',
@@ -17,7 +17,7 @@ export const btn = {
 export const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ')
 
 export const field =
-  'min-h-12 w-full rounded-2xl border border-ink/12 bg-white/90 px-4 text-base text-ink placeholder:text-ink/35 shadow-inner shadow-ink/[0.02] transition focus:border-fuchsia-400 focus:outline-none focus:ring-4 focus:ring-fuchsia-500/15 dark:border-white/12 dark:bg-white/6 dark:text-zinc-100 dark:placeholder:text-zinc-500'
+  'min-h-12 w-full rounded-2xl border border-ink/12 bg-white/90 px-4 text-base text-ink placeholder:text-ink/35 shadow-inner shadow-ink/[0.02] transition focus:border-accent-400 focus:outline-none focus:ring-4 focus:ring-accent-500/15 dark:border-white/12 dark:bg-white/6 dark:text-zinc-100 dark:placeholder:text-zinc-500'
 
 export const card = 'surface rounded-[28px]'
 
@@ -58,9 +58,9 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition duration-200 active:scale-[.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-500',
+        'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition duration-200 active:scale-[.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
         selected
-          ? 'bg-brand text-white shadow-md shadow-fuchsia-600/25'
+          ? 'bg-brand text-white shadow-md shadow-accent-600/25'
           : 'border border-ink/10 bg-white/80 text-ink/80 hover:bg-white dark:border-white/10 dark:bg-white/6 dark:text-zinc-200 dark:hover:bg-white/10',
         className,
       )}
@@ -90,13 +90,13 @@ export function ColorPicker({ value, onChange }: { value: ColorId | null; onChan
                   onClick={() => onChange(id)}
                   className={cx(
                     'flex min-h-11 flex-col items-center gap-1 rounded-2xl px-0.5 py-1.5 transition',
-                    selected ? 'bg-fuchsia-500/10 dark:bg-fuchsia-400/12' : 'hover:bg-ink/5 dark:hover:bg-white/6',
+                    selected ? 'bg-accent-500/10 dark:bg-accent-400/12' : 'hover:bg-ink/5 dark:hover:bg-white/6',
                   )}
                 >
                   <span
                     className={cx(
                       'flex size-9 items-center justify-center rounded-full shadow-sm ring-1 ring-ink/15 transition dark:ring-white/25',
-                      selected && 'scale-110 ring-[3px] ring-fuchsia-500 ring-offset-2 ring-offset-paper dark:ring-fuchsia-400 dark:ring-offset-night',
+                      selected && 'scale-110 ring-[3px] ring-accent-500 ring-offset-2 ring-offset-paper dark:ring-accent-400 dark:ring-offset-night',
                     )}
                     style={{ background: swatchBackground(id) }}
                   >

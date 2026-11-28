@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { IconDownload, IconShield, IconSparkles } from '../components/Icons'
 import { BrandDots, btn, card, cx, Wordmark } from '../components/ui'
 
-const VERSION = '1.3'
+const VERSION = '1.4'
 
 function Block({ icon, title, children }: { icon?: ReactNode; title: string; children: ReactNode }) {
   return (
     <section className={cx(card, 'animate-rise p-5')}>
       <h2 className="mb-2.5 flex items-center gap-2.5 text-[17px] font-bold">
-        {icon && <span className="flex size-8 items-center justify-center rounded-xl bg-fuchsia-500/10">{icon}</span>}
+        {icon && <span className="flex size-8 items-center justify-center rounded-xl bg-accent-500/10">{icon}</span>}
         {title}
       </h2>
       <div className="space-y-2 text-[15px] leading-relaxed text-ink/75 dark:text-zinc-300">{children}</div>
@@ -37,7 +37,7 @@ export function AboutPage({
           alt="Biểu tượng Phối Đồ"
           width={88}
           height={88}
-          className="relative mx-auto size-[88px] rounded-[24px] shadow-xl shadow-fuchsia-700/30"
+          className="relative mx-auto size-[88px] rounded-[24px] shadow-xl shadow-accent-700/30"
         />
         <h1 className="relative mt-4">
           <Wordmark className="text-[40px] leading-none" />
@@ -49,8 +49,8 @@ export function AboutPage({
       </section>
 
       {/* Nhà phát triển */}
-      <section className="animate-rise bg-brand relative overflow-hidden rounded-[28px] p-[1.5px] shadow-lg shadow-fuchsia-600/20">
-        <div className="flex items-center gap-4 rounded-[26.5px] bg-paper/95 px-5 py-4 dark:bg-[#16111d]/95">
+      <section className="animate-rise bg-brand relative overflow-hidden rounded-[28px] p-[1.5px] shadow-lg shadow-accent-600/20">
+        <div className="flex items-center gap-4 rounded-[26.5px] bg-paper/95 px-5 py-4 dark:bg-dusk/95">
           <span className="bg-brand flex size-14 shrink-0 items-center justify-center rounded-2xl text-3xl shadow-md" aria-hidden="true">
             🐥
           </span>
@@ -62,7 +62,7 @@ export function AboutPage({
         </div>
       </section>
 
-      <Block icon={<IconSparkles className="size-[18px] text-fuchsia-600 dark:text-fuchsia-300" />} title="Cách dùng">
+      <Block icon={<IconSparkles className="size-[18px] text-accent-600 dark:text-accent-300" />} title="Cách dùng">
         <ol className="space-y-2">
           {[
             ['Tủ đồ', 'thêm món, nhập nhanh danh sách, hoặc dùng tủ đồ mẫu.'],

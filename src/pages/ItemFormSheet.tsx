@@ -183,7 +183,7 @@ export function ItemFormSheet({
             autoFocus={isNew}
           />
           {isNew && guessed && (
-            <p className="mt-1.5 text-xs font-medium text-fuchsia-700 dark:text-fuchsia-300">
+            <p className="mt-1.5 text-xs font-medium text-accent-700 dark:text-accent-300">
               ✨ Đã tự đoán loại, màu từ tên — bấm để sửa nếu chưa đúng.
             </p>
           )}
@@ -221,7 +221,7 @@ export function ItemFormSheet({
                     className={cx(
                       'flex flex-col items-center gap-1 rounded-2xl px-1 py-2 transition active:scale-95',
                       selected
-                        ? 'bg-fuchsia-500/10 ring-2 ring-fuchsia-500 dark:bg-fuchsia-400/12 dark:ring-fuchsia-400'
+                        ? 'bg-accent-500/10 ring-2 ring-accent-500 dark:bg-accent-400/12 dark:ring-accent-400'
                         : 'bg-ink/[0.03] hover:bg-ink/[0.06] dark:bg-white/4 dark:hover:bg-white/8',
                       !kindAllowed(k.id, gender) && !selected && 'opacity-60',
                     )}

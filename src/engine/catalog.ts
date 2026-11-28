@@ -3,7 +3,7 @@
  * Mã (id) bằng tiếng Anh để lưu trữ ổn định; nhãn hiển thị bằng tiếng Việt.
  */
 
-export const CATEGORIES = ['top', 'outerwear', 'bottom', 'dress', 'shoes', 'bag', 'accessory'] as const
+export const CATEGORIES = ['top', 'outerwear', 'bottom', 'dress', 'shoes', 'bag', 'jewelry', 'accessory'] as const
 export type Category = (typeof CATEGORIES)[number]
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -13,6 +13,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   dress: 'Váy/Đầm',
   shoes: 'Giày',
   bag: 'Túi',
+  jewelry: 'Trang sức',
   accessory: 'Phụ kiện',
 }
 
@@ -23,6 +24,7 @@ export const CATEGORY_EMOJI: Record<Category, string> = {
   dress: '👗',
   shoes: '👟',
   bag: '👜',
+  jewelry: '💍',
   accessory: '🕶️',
 }
 

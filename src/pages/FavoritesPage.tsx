@@ -28,7 +28,7 @@ export function FavoritesPage({
           }
         />
         <div className={cx(card, 'animate-rise overflow-hidden text-center')}>
-          <div className="relative h-[190px] bg-[radial-gradient(55%_70%_at_50%_45%,rgb(244_63_94/0.22),transparent),radial-gradient(50%_60%_at_20%_30%,rgb(167_139_250/0.25),transparent)]">
+          <div className="relative h-[190px] bg-[radial-gradient(55%_70%_at_50%_45%,var(--aurora-2),transparent),radial-gradient(50%_60%_at_20%_30%,var(--aurora-1),transparent)]">
             <div className="absolute top-1/2 left-1/2 flex size-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-rose-500 shadow-xl shadow-rose-500/20 backdrop-blur dark:bg-white/10 dark:text-rose-300">
               <IconHeart className="size-11" filled />
             </div>

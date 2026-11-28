@@ -4,6 +4,7 @@
  * localStorage sẽ không làm app bị lỗi.
  */
 import {
+  guessCategory,
   isCategory,
   isColorId,
   isGender,
@@ -14,6 +15,7 @@ import {
   isSeason,
   isStyle,
   isWeather,
+  type Category,
   type WardrobeItem,
 } from '../engine'
 import type { FavoriteOutfit, Prefs, SavedItem } from './types'
@@ -45,6 +47,16 @@ function write(key: string, value: unknown): boolean {
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
 const str = (x: unknown, max = 120) => (typeof x === 'string' ? x.trim().slice(0, max) : '')
 
+/**
+ * Bản 1.4 tách "Trang sức" khỏi "Phụ kiện". Món cũ lưu là phụ kiện nhưng thật ra là trang sức
+ * (dây chuyền, bông tai, nhẫn…) được chuyển sang loại Trang sức.
+ */
+function migrateCategory(category: Category, kind: unknown, name: string): Category {
+  if (category !== 'accessory') return category
+  if (isKindId(kind)) return kindInfo(kind).category === 'jewelry' ? 'jewelry' : category
+  return guessCategory(name) === 'jewelry' ? 'jewelry' : category
+}
+
 /** Kiểm tra & làm sạch một món đọc từ bộ nhớ hoặc file sao lưu. Trả về null nếu không hợp lệ. */
 export function sanitizeItem(x: unknown): WardrobeItem | null {
   if (!isObj(x)) return null
@@ -52,15 +64,16 @@ export function sanitizeItem(x: unknown): WardrobeItem | null {
   const name = str(x.name)
   if (!id || !name || !isCategory(x.category) || !isColorId(x.color)) return null
   const styles = Array.isArray(x.styles) ? x.styles.filter(isStyle) : []
+  const category = migrateCategory(x.category, x.kind, name)
   return {
     id,
     name,
-    category: x.category,
+    category,
     color: x.color,
     styles: styles.length ? Array.from(new Set(styles)) : ['basic'],
     season: isSeason(x.season) ? x.season : 'all',
     createdAt: typeof x.createdAt === 'number' && Number.isFinite(x.createdAt) ? x.createdAt : Date.now(),
-    ...(isKindId(x.kind) && kindInfo(x.kind).category === x.category ? { kind: x.kind } : {}),
+    ...(isKindId(x.kind) && kindInfo(x.kind).category === category ? { kind: x.kind } : {}),
     ...(isPattern(x.pattern) && x.pattern !== 'solid' ? { pattern: x.pattern } : {}),
   }
 }
@@ -70,12 +83,13 @@ function sanitizeSavedItem(x: unknown): SavedItem | null {
   const id = str(x.id, 80)
   const name = str(x.name)
   if (!id || !name || !isCategory(x.category) || !isColorId(x.color)) return null
+  const category = migrateCategory(x.category, x.kind, name)
   return {
     id,
     name,
-    category: x.category,
+    category,
     color: x.color,
-    ...(isKindId(x.kind) && kindInfo(x.kind).category === x.category ? { kind: x.kind } : {}),
+    ...(isKindId(x.kind) && kindInfo(x.kind).category === category ? { kind: x.kind } : {}),
     ...(isPattern(x.pattern) && x.pattern !== 'solid' ? { pattern: x.pattern } : {}),
   }
 }

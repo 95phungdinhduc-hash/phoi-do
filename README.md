@@ -20,42 +20,58 @@ chỉ nằm trên máy người dùng.
 - Mỗi món đồ có **hình minh hoạ vector tô đúng màu** (áo thun, sơ mi, len, áo khoác, quần, short, chân váy, đầm,
   sneaker, cao gót, bốt, sandal, giày lười, túi, balo, kính, mũ, đồng hồ, thắt lưng, khăn, trang sức) —
   xem `src/components/Garment.tsx`.
-- Mỗi bộ đồ được dựng thành **phối cảnh** (áo khoác sau áo, quần/váy, đôi giày, túi và phụ kiện hai bên)
+- Mỗi bộ đồ được dựng thành **phối cảnh** (áo khoác sau áo, quần/váy, đôi giày, túi, trang sức và phụ kiện hai bên)
   trên nền ánh màu của chính bộ đó, kèm vòng điểm số.
 - Chế độ sáng/tối tự theo máy, hiệu ứng nhẹ nhàng (tự tắt nếu máy bật "giảm chuyển động").
+- **Màu giao diện theo người dùng:** chọn **Nữ** → giao diện **hồng**, **Nam** → **xanh dương**, **Cả nam & nữ** →
+  tím hồng (mặc định). Đổi ở nút góc trên; thanh trạng thái điện thoại cũng đổi màu theo. Bảng màu nằm trong
+  `src/index.css` (thuộc tính `data-theme` trên thẻ `<html>`), mọi lớp `accent-*` tự lấy màu của giao diện đang dùng.
 
 ## Kiểu dáng, màu, hoạ tiết & giới tính
 
-- **167 kiểu dáng** chia theo 7 loại, mỗi kiểu có hình minh hoạ riêng (bảng chọn hiện kiểu phổ biến trước, bấm
+- **215 kiểu dáng** chia theo 8 loại, mỗi kiểu có hình minh hoạ riêng (bảng chọn hiện kiểu phổ biến trước, bấm
   "Xem thêm" để mở hết):
   - **Áo (26):** thun, thun oversize, baby tee, thun dài tay, polo, henley, sơ mi dài/ngắn tay, sơ mi oversize,
     sơ mi cổ Cuba/hawaii, blouse, peplum, croptop, hai dây, cổ yếm, quây, trễ vai, ba lỗ, bodysuit, corset,
     cổ lọ, len, len cổ V, len gile, nỉ, áo thể thao.
-  - **Áo khoác (21):** blazer, măng tô, trench coat, áo dạ hai hàng khuy, tweed, áo khoác ngắn/jean, sơ mi khoác,
+  - **Áo khoác (20):** blazer, măng tô, trench coat, áo dạ hai hàng khuy, tweed, áo khoác ngắn/jean, sơ mi khoác,
     khoác da, da lót lông, bomber, varsity, hoodie, áo gió, cardigan, kimono, poncho, áo phao, parka, lông cừu, gile.
   - **Quần & chân váy (27):** jean, tây, tây xếp ly, kaki, ống rộng, ống loe, skinny, đũi/linen, jogger, túi hộp,
     short, lửng/bermuda, đi biển, biker, legging, culottes, lưng bèo, quần giả váy; chân váy chữ A, xếp ly, bút chì,
     ngắn, dài, quấn, jean, đuôi cá, voan xoè.
   - **Váy/đầm & đồ liền (19):** xoè, maxi, mini, hai dây, ôm, sơ mi, quấn, len, thun, tầng, trễ vai, đuôi cá,
     dạ hội, babydoll, áo dài, sườn xám, jumpsuit, playsuit, yếm.
-  - **Giày (24):** sneaker, sneaker cổ cao, đế độn, slip-on, chạy bộ, đá bóng, giày lười, giày tây, cao gót,
+  - **Giày (23):** sneaker, sneaker cổ cao, đế độn, slip-on, chạy bộ, đá bóng, giày lười, giày tây, cao gót,
     sandal cao gót, đế xuồng, búp bê, Mary Jane, mule, sandal, đế cói, dép lê, dép tông, dép bông, bốt cổ ngắn,
     chelsea, combat/martin, bốt cao cổ.
   - **Túi (17):** tote, đeo chéo, balo, xách tay, kẹp nách, hobo, bucket, yên ngựa, clutch, ví dài, mini,
     bao tử, messenger, cặp công sở, túi trống, túi rút, giỏ cói.
-  - **Phụ kiện (35):** kính mát, kính gọng, mũ lưỡi trai, bucket, rộng vành, mũ len, mũ nồi, mũ phớt, visor,
+  - **Trang sức (56)** 💍 — loại riêng từ bản 1.4:
+    - *Dây chuyền:* mảnh, mặt đá, chuỗi ngọc trai, choker, thánh giá, thẻ bài, locket, chữ Y, tên/chữ cái,
+      nhiều lớp, xích to/cuban, kiềng cổ, vòng cổ bản to, hạt cườm, mặt ngọc bội, mặt Phật/hộ mệnh.
+    - *Bông tai:* cơ bản, nụ/đinh tán, khuyên tròn, ôm tai/huggie, ngọc trai, dài/rủ, chùm, tua rua,
+      bông tai kẹp (không xỏ), kẹp vành tai/ear cuff, khuyên mũi.
+    - *Vòng tay:* vòng tay, lắc mảnh, kiềng tay/bangle, vòng ngọc/cẩm thạch, trầm hương, vòng đá/chuỗi hạt,
+      charm, lắc đính đá/tennis, vòng da, chỉ đỏ/dây bện, vòng hở/cuff, lắc chân.
+    - *Nhẫn:* trơn/cưới, đính đá/kim cương, xếp chồng, mặt vuông/signet, nhẫn đôi, bản to/đá lớn, nhẫn hở, nhẫn mảnh.
+    - *Khác:* vương miện/tiara, trâm cài tóc, cài áo, ghim cài ve áo, kẹp cà vạt, khuy măng sét, dây đeo kính,
+      dây xích eo/body chain, bộ trang sức.
+    - Hình vẽ có **viên đá lấp lánh** (trong suốt với màu kim loại; ánh theo màu món đồ nếu là đá màu) và ánh ngọc trai.
+    - Món cũ từng lưu là "Phụ kiện" nhưng thật ra là trang sức (dây chuyền, bông tai, nhẫn…) được **tự chuyển**
+      sang "Trang sức" khi mở app hoặc nhập file sao lưu.
+  - **Phụ kiện (27):** kính mát, kính gọng, mũ lưỡi trai, bucket, rộng vành, mũ len, mũ nồi, mũ phớt, visor,
     nón lá, mũ bảo hiểm, đồng hồ, đồng hồ thông minh, thắt lưng, dây đeo quần, khăn, bandana, khăn cài túi ngực,
-    dây chuyền, choker, bông tai, vòng tay, lắc chân, nhẫn, cài áo, khuy măng sét, cà vạt, nơ đeo cổ, kẹp tóc,
-    băng đô, cột tóc, găng tay, tất, khẩu trang, ô/dù.
-- **45 màu** chia nhóm: trung tính (trắng, kem, be, kaki, camel, xám nâu, nâu, socola, xám nhạt, xám, xám than,
-  đen, navy, xanh jean, jean nhạt), ánh kim (bạc, vàng gold), đỏ & hồng, cam & vàng, xanh lá, xanh dương, tím.
+    cà vạt, nơ đeo cổ, kẹp tóc, băng đô, cột tóc, găng tay, tất, khẩu trang, ô/dù.
+- **46 màu** chia nhóm: trung tính (trắng, kem, be, kaki, camel, xám nâu, nâu, socola, xám nhạt, xám, xám than,
+  đen, navy, xanh jean, jean nhạt), ánh kim (bạc, vàng gold, vàng hồng, đồng), đỏ & hồng, cam & vàng, xanh lá, xanh dương, tím.
   Luật màu có thêm "tông": hai màu nổi cùng tông pastel / tông đất / gam trầm được khen là hài hoà; màu ánh kim
   được coi như trung tính.
 - **20 hoạ tiết**: trơn, kẻ sọc, sọc chì, caro, răng sói, hình học, chấm bi, trái tim, ngôi sao, hoa, lá nhiệt đới,
   thổ cẩm, da báo, ngựa vằn, bò sữa, rằn ri, loang màu, ren, kim sa, in hình/chữ. Luật: 1 món có hoạ tiết làm điểm
   nhấn được cộng điểm; từ 2 món có hoạ tiết trở lên bị trừ điểm (rối mắt).
 - **Giới tính** (nút ở góc trên, hỏi ở lần mở đầu tiên): Nữ / Nam / Tất cả. Khi chọn Nam, app bỏ qua váy, chân váy,
-  cao gót… khi phối (và ngược lại với cà vạt, nơ đeo cổ khi chọn Nữ); tủ đồ mẫu, danh sách kiểu dáng cũng đổi theo.
+  cao gót… khi phối (và ngược lại với cà vạt, nơ đeo cổ khi chọn Nữ); tủ đồ mẫu, danh sách kiểu dáng và **màu giao
+  diện** (hồng / xanh dương / tím hồng) cũng đổi theo.
 - Tên món được đoán tự động ra cả loại, kiểu dáng, màu và hoạ tiết (ví dụ "áo sơ mi hawaii xanh coban" → sơ mi cổ
   Cuba, xanh coban, hoạ tiết lá nhiệt đới). Danh mục ở `src/engine/kinds.ts` và `src/engine/colors.ts`, hình vẽ ở
   `src/components/garmentShapes.ts`.
@@ -64,14 +80,15 @@ chỉ nằm trên máy người dùng.
 
 | Tab | Làm được gì |
 | --- | --- |
-| **Tủ đồ** | Thêm / sửa / xoá món (tên, loại, màu, phong cách, mùa). Gõ tên là app tự đoán loại + màu. **Nhập nhanh**: dán nhiều dòng, mỗi dòng một món, app đoán rồi cho sửa trước khi lưu. **Tủ đồ mẫu** ~17 món để thử. **Xuất/nhập file JSON** để sao lưu, chuyển máy. |
+| **Tủ đồ** | Thêm / sửa / xoá món (tên, loại, màu, phong cách, mùa). Gõ tên là app tự đoán loại + màu. **Nhập nhanh**: dán nhiều dòng, mỗi dòng một món, app đoán rồi cho sửa trước khi lưu. **Tủ đồ mẫu** ~20 món (có cả trang sức) để thử. **Xuất/nhập file JSON** để sao lưu, chuyển máy. |
 | **Phối đồ** | Chọn dịp (Đi làm, Đi chơi, Hẹn hò, Đi tiệc, Thể thao, Ở nhà) + thời tiết (Nóng, Mát, Lạnh) → 6 bộ gợi ý, sắp xếp theo điểm. Nút **Phối lại**, **♥ Lưu**, **Chia sẻ** (Web Share hoặc sao chép). |
 | **Yêu thích** | Xem lại các bộ đã lưu (vẫn còn dù món đã bị xoá khỏi tủ). |
 | **ⓘ Giới thiệu** | Cách dùng, quyền riêng tư, hướng dẫn cài lên màn hình chính. |
 
 ### Luật phối đồ (tóm tắt)
 
-- Mỗi bộ = (Áo + Quần/Chân váy) **hoặc** Váy/Đầm, + Giày, + Áo khoác (khi trời mát/lạnh), + Túi, + Phụ kiện (tuỳ chọn).
+- Mỗi bộ = (Áo + Quần/Chân váy) **hoặc** Váy/Đầm, + Giày, + Áo khoác (khi trời mát/lạnh), + Túi, + Trang sức, + Phụ kiện
+  (tuỳ chọn; đi tiệc và hẹn hò thì hay thêm trang sức hơn, thể thao thì ít).
 - **Màu (45% điểm):** màu trung tính (trắng, kem, be, nâu, xám, đen, navy, xanh jean) hợp mọi màu. Đẹp nhất khi có 0–1 màu nổi;
   2 màu nổi chỉ được điểm cao nếu *tương đồng* (gần nhau trên bánh xe màu) hoặc *tương phản bổ trợ* (đối diện nhau);
   từ 3 màu nổi bị trừ mạnh. Có thưởng cho các cặp kinh điển (trắng – navy, đen – be, xám – hồng…).
@@ -97,9 +114,9 @@ npm run preview    # xem thử bản build ở http://localhost:4173 (có servic
 src/
   engine/          ← BỘ MÁY PHỐI ĐỒ (độc lập với giao diện)
     catalog.ts       loại đồ, phong cách, mùa, dịp, thời tiết + nhãn tiếng Việt
-    colors.ts        45 màu (theo nhóm, tông) + luật phối màu + chấm điểm màu
+    colors.ts        46 màu (theo nhóm, tông) + luật phối màu + chấm điểm màu
     parse.ts         đoán Loại/Màu/Phong cách/Mùa từ tên tiếng Việt (cả khi gõ không dấu)
-    kinds.ts         167 kiểu dáng, 20 hoạ tiết, giới tính + đoán kiểu/hoạ tiết
+    kinds.ts         215 kiểu dáng (56 trang sức), 20 hoạ tiết, giới tính + đoán kiểu/hoạ tiết
     text.ts          bỏ dấu, tách từ, so khớp từ khoá tiếng Việt
     score.ts         chấm điểm một bộ (màu + dịp + thời tiết)
     explain.ts       viết câu giải thích ngắn
@@ -108,7 +125,7 @@ src/
     *.test.ts        test
   pages/           ← các màn hình (Tủ đồ, Phối đồ, Yêu thích, Giới thiệu, form…)
   components/      ← nút, thẻ outfit, bảng trượt, thông báo…
-  lib/             ← lưu localStorage, xuất/nhập JSON, chia sẻ
+  lib/             ← lưu localStorage, xuất/nhập JSON, chia sẻ, màu giao diện (theme.ts)
   data/sample.ts   ← tủ đồ mẫu
 public/            ← icon, manifest PWA, ảnh chia sẻ
 pwa/sw-template.js ← mẫu service worker (tự sinh dist/sw.js khi build)
@@ -223,9 +240,10 @@ export async function POST(request: Request): Promise<Response> {
 
 - `src/engine/colors.test.ts` — luật phối màu (trung tính, tương đồng/tương phản, chỏi màu, cặp kinh điển, giới hạn điểm).
 - `src/engine/parse.test.ts` — đoán Loại/Màu từ tiếng Việt (có dấu, không dấu, "quần jean xanh" → xanh jean, "chân váy" → Quần…).
-- `src/engine/kinds.test.ts` — đoán kiểu dáng & hoạ tiết, luật hoạ tiết, lọc theo giới tính, tủ đồ mẫu Nam/Nữ.
+- `src/engine/kinds.test.ts` — đoán kiểu dáng & hoạ tiết (có hơn 50 ca trang sức), luật hoạ tiết, lọc theo giới tính, tủ đồ mẫu Nam/Nữ, bộ đi tiệc có trang sức.
 - `src/engine/generate.test.ts` — bộ đồ hợp lệ, sắp xếp theo điểm, không trùng, "Phối lại" ra bộ khác, thời tiết/dịp được tôn trọng.
 - `src/lib/backup.test.ts` — xuất/nhập file JSON, bỏ qua dữ liệu hỏng.
+- `src/lib/storage.test.ts` — món trang sức cũ lưu ở "Phụ kiện" được tự chuyển sang "Trang sức".
 
 ## Nhà phát triển
 

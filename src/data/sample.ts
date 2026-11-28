@@ -21,6 +21,10 @@ const FEMALE: Seed[] = [
   { name: 'Giày lười nâu', category: 'shoes', kind: 'loafer', color: 'brown', styles: ['office', 'elegant', 'basic'], season: 'all' },
   { name: 'Túi tote be', category: 'bag', kind: 'tote', color: 'beige', styles: ['basic', 'office'], season: 'all' },
   { name: 'Kính mát đen', category: 'accessory', kind: 'sunglasses', color: 'black', styles: ['street', 'basic'], season: 'hot' },
+  // Thêm ở bản 1.4 (đặt cuối để id các món cũ không đổi)
+  { name: 'Dây chuyền ngọc trai', category: 'jewelry', kind: 'pearl-necklace', color: 'white', styles: ['elegant', 'office'], season: 'all' },
+  { name: 'Bông tai tròn vàng gold', category: 'jewelry', kind: 'hoop', color: 'gold', styles: ['street', 'elegant'], season: 'all' },
+  { name: 'Lắc tay vàng hồng', category: 'jewelry', kind: 'chain-bracelet', color: 'rosegold', styles: ['elegant', 'cute'], season: 'all' },
 ]
 
 /** Tủ đồ mẫu nam. */
@@ -44,17 +48,20 @@ const MALE: Seed[] = [
   { name: 'Balo đen', category: 'bag', kind: 'backpack', color: 'black', styles: ['street', 'basic'], season: 'all' },
   { name: 'Đồng hồ bạc', category: 'accessory', kind: 'watch', color: 'gray', styles: ['office', 'elegant', 'basic'], season: 'all' },
   { name: 'Mũ lưỡi trai đen', category: 'accessory', kind: 'cap', color: 'black', styles: ['street', 'sport'], season: 'hot' },
+  // Thêm ở bản 1.4
+  { name: 'Vòng tay trầm hương', category: 'jewelry', kind: 'agarwood', color: 'brown', styles: ['basic', 'elegant'], season: 'all' },
+  { name: 'Nhẫn bạc mặt vuông', category: 'jewelry', kind: 'signet', color: 'silver', styles: ['elegant', 'street'], season: 'all' },
 ]
 
 const build = (seeds: Seed[], prefix: string, now: number): WardrobeItem[] =>
   seeds.map((s, i) => ({ ...s, id: `${prefix}-${String(i + 1).padStart(2, '0')}`, createdAt: now + i }))
 
-/** Tủ đồ mẫu nữ (~17 món). */
+/** Tủ đồ mẫu nữ (~20 món). */
 export function sampleWardrobe(now = Date.now()): WardrobeItem[] {
   return build(FEMALE, 'mau', now)
 }
 
-/** Tủ đồ mẫu nam (~19 món). */
+/** Tủ đồ mẫu nam (~21 món). */
 export function maleSampleWardrobe(now = Date.now()): WardrobeItem[] {
   return build(MALE, 'nam', now)
 }

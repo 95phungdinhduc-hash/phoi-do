@@ -95,7 +95,7 @@ export function MixerPage({
           {GENDER_EMOJI[gender] && `${GENDER_EMOJI[gender]} `}
           {gender === 'all' ? 'cả nam & nữ' : GENDER_LABEL[gender]}
         </strong>
-        <span className="text-fuchsia-600 dark:text-fuchsia-300">· Đổi</span>
+        <span className="text-accent-600 dark:text-accent-300">· Đổi</span>
       </button>
 
       <section className={cx(card, 'animate-rise p-4')} style={{ animationDelay: '60ms' }}>
@@ -112,7 +112,7 @@ export function MixerPage({
                 className={cx(
                   'flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-[20px] px-1 py-2 text-[14px] font-semibold transition duration-200 active:scale-[.96]',
                   selected
-                    ? 'bg-brand text-white shadow-lg shadow-fuchsia-600/30'
+                    ? 'bg-brand text-white shadow-lg shadow-accent-600/30'
                     : 'border border-ink/8 bg-white/70 text-ink/80 hover:bg-white dark:border-white/8 dark:bg-white/5 dark:text-zinc-200 dark:hover:bg-white/10',
                 )}
               >

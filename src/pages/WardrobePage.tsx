@@ -413,7 +413,7 @@ function EmptyCloset() {
     { c: 'bag', col: 'beige', n: 'túi tote', cls: 'right-[22%] bottom-[9%] size-[60px]', tilt: '8deg', delay: '-1.8s' },
   ]
   return (
-    <div className="relative h-[220px] overflow-hidden bg-[radial-gradient(60%_70%_at_30%_30%,rgb(167_139_250/0.35),transparent),radial-gradient(60%_70%_at_75%_40%,rgb(244_114_182/0.3),transparent),radial-gradient(70%_60%_at_50%_100%,rgb(45_212_191/0.22),transparent)]">
+    <div className="relative h-[220px] overflow-hidden bg-[radial-gradient(60%_70%_at_30%_30%,var(--aurora-1),transparent),radial-gradient(60%_70%_at_75%_40%,var(--aurora-2),transparent),radial-gradient(70%_60%_at_50%_100%,rgb(45_212_191/0.22),transparent)]">
       {pieces.map((p) => (
         <div key={p.n} className={cx('absolute', p.cls)}>
           <div className="animate-float size-full" style={{ '--tilt': p.tilt, animationDelay: p.delay } as CSSProperties}>
@@ -450,7 +450,7 @@ function MenuButton({
         danger && 'text-rose-600 dark:text-rose-400',
       )}
     >
-      <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-xl', danger ? 'bg-rose-500/10' : 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300')}>
+      <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-xl', danger ? 'bg-rose-500/10' : 'bg-accent-500/10 text-accent-700 dark:text-accent-300')}>
         {icon}
       </span>
       <span>
